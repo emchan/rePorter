@@ -100,14 +100,10 @@ out=pathlib.Path(sys.argv[1])
 rows=[]
 for sj in sorted(out.glob("agent_output/*/*/summary.json")):
     d=json.load(open(sj))
-    rows.append((sj.parent.parent.name, sj.parent.name, d.get("attempts",[{}])[-1] if d.get("attempts") else {}, round(d.get("duration_seconds",0))))
-ok=0
-for task, run, att, dur in rows:
-    # validation outcome lives in the attempt / validation files; report what exists
-    val = att.get("validation") or att.get("validation_results") or {}
-    status = att.get("status") or ("validation:"+str(val.get("overall") or val.get("success"))) or "unknown"
-    print(f"VERDICT {task} {run} status={status} dur_s={dur}")
-    if str(status).lower() in ("success","true","passed"): ok+=1
+    a=(d.get("attempts") or [{}])[-1]
+    print(f"VERDICT {d.get('task')} {sj.parent.name} status={d.get('status')} "
+          f"agent_s={round(a.get('agent_exec_seconds') or 0)} "
+          f"S3={a.get('stage3')} S4={a.get('stage4')} patch_ok={a.get('success')}")
 print(f"SUMMARY tasks_run={len(rows)} success={ok}")
 PY
 
