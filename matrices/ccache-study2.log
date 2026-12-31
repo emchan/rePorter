@@ -1,0 +1,18 @@
+cache_wiped
+PASS CC3-cold-ccache jobs=8 mode=ccache par=1 wall_s=123 lines=7
+PASS CC4-warm-ccache jobs=8 mode=ccache par=1 wall_s=113 lines=7
+PASS CC5-ccache-par jobs=8 mode=ccache par=7 wall_s=24 lines=7
+SWEEP_DONE
+== results-CC3-cold-ccache.csv lines=7 build_s_sum=62
+== results-CC4-warm-ccache.csv lines=7 build_s_sum=53
+== results-CC5-ccache-par.csv lines=7 build_s_sum=82
+-- CC3 stats (end of cold pass):
+CCACHE_STATS Cacheable calls:   1315 / 2374 (55.39%)
+CCACHE_STATS   Hits:             932 / 1315 (70.87%)
+CCACHE_STATS   Misses:           383 / 1315 (29.13%)
+CCACHE_STATS   Cache size (GB): 0.01 / 2.00 ( 0.40%)
+-- CC4 stats (end of warm pass):
+CCACHE_STATS Cacheable calls:   2630 / 4748 (55.39%)
+CCACHE_STATS   Hits:            2247 / 2630 (85.44%)
+CCACHE_STATS   Misses:           383 / 2630 (14.56%)
+CCACHE_STATS   Cache size (GB): 0.01 / 2.00 ( 0.40%)

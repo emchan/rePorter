@@ -1,0 +1,5 @@
+CCACHE_STATS Cacheable calls:     91 /  121 (75.21%)
+CCACHE_STATS   Hits:              47 /   91 (51.65%)
+CCACHE_STATS   Misses:            44 /   91 (48.35%)
+CCACHE_STATS   Cache size (GB): 0.00 / 2.00 ( 0.04%)
+RESULT_CASE libpng-CVE-2016-10087 CC-verify mode=ccache build_rc=0 build_s=4 test_rc=0 test_s=2 pass=1 poc_rc=na poc_s=0 asan_hits=na

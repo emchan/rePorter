@@ -1,0 +1,35 @@
+CCACHE_STATS Cacheable calls:     91 /  121 (75.21%)
+CCACHE_STATS   Hits:              47 /   91 (51.65%)
+CCACHE_STATS   Misses:            44 /   91 (48.35%)
+CCACHE_STATS   Cache size (GB): 0.00 / 2.00 ( 0.04%)
+RESULT_CASE libpng-CVE-2016-10087 CC3-cold-ccache mode=ccache build_rc=0 build_s=4 test_rc=0 test_s=2 pass=1 poc_rc=na poc_s=0 asan_hits=na
+CCACHE_STATS Cacheable calls:    295 /  496 (59.48%)
+CCACHE_STATS   Hits:             125 /  295 (42.37%)
+CCACHE_STATS   Misses:           170 /  295 (57.63%)
+CCACHE_STATS   Cache size (GB): 0.00 / 2.00 ( 0.16%)
+RESULT_CASE libtiff-CVE-2022-3597 CC3-cold-ccache mode=ccache build_rc=0 build_s=11 test_rc=0 test_s=10 pass=89 poc_rc=1 poc_s=0 asan_hits=0
+CCACHE_STATS Cacheable calls:    499 /  871 (57.29%)
+CCACHE_STATS   Hits:             327 /  499 (65.53%)
+CCACHE_STATS   Misses:           172 /  499 (34.47%)
+CCACHE_STATS   Cache size (GB): 0.00 / 2.00 ( 0.17%)
+RESULT_CASE libtiff-CVE-2023-0795 CC3-cold-ccache mode=ccache build_rc=0 build_s=10 test_rc=0 test_s=8 pass=89 poc_rc=0 poc_s=0 asan_hits=0
+CCACHE_STATS Cacheable calls:    703 / 1246 (56.42%)
+CCACHE_STATS   Hits:             530 /  703 (75.39%)
+CCACHE_STATS   Misses:           173 /  703 (24.61%)
+CCACHE_STATS   Cache size (GB): 0.00 / 2.00 ( 0.18%)
+RESULT_CASE libtiff-CVE-2023-0800 CC3-cold-ccache mode=ccache build_rc=0 build_s=8 test_rc=0 test_s=9 pass=89 poc_rc=1 poc_s=0 asan_hits=0
+CCACHE_STATS Cacheable calls:    907 / 1622 (55.92%)
+CCACHE_STATS   Hits:             607 /  907 (66.92%)
+CCACHE_STATS   Misses:           300 /  907 (33.08%)
+CCACHE_STATS   Cache size (GB): 0.01 / 2.00 ( 0.31%)
+RESULT_CASE libtiff-CVE-2023-3576 CC3-cold-ccache mode=ccache build_rc=0 build_s=11 test_rc=0 test_s=9 pass=89 poc_rc=0 poc_s=0 asan_hits=0
+CCACHE_STATS Cacheable calls:   1111 / 1998 (55.61%)
+CCACHE_STATS   Hits:             729 / 1111 (65.62%)
+CCACHE_STATS   Misses:           382 / 1111 (34.38%)
+CCACHE_STATS   Cache size (GB): 0.01 / 2.00 ( 0.40%)
+RESULT_CASE libtiff-CVE-2023-40745 CC3-cold-ccache mode=ccache build_rc=0 build_s=9 test_rc=0 test_s=10 pass=89 poc_rc=1 poc_s=0 asan_hits=0
+CCACHE_STATS Cacheable calls:   1315 / 2374 (55.39%)
+CCACHE_STATS   Hits:             932 / 1315 (70.87%)
+CCACHE_STATS   Misses:           383 / 1315 (29.13%)
+CCACHE_STATS   Cache size (GB): 0.01 / 2.00 ( 0.40%)
+RESULT_CASE libtiff-CVE-2023-41175 CC3-cold-ccache mode=ccache build_rc=0 build_s=9 test_rc=0 test_s=8 pass=89 poc_rc=1 poc_s=0 asan_hits=0

@@ -1,0 +1,13 @@
+cache_wiped
+PASS CC1-cold-plain jobs=8 mode=plain par=1 wall_s=157 lines=7
+PASS CC2-plain2 jobs=8 mode=plain par=1 wall_s=156 lines=7
+cache_wiped
+PASS CC3-cold-ccache jobs=8 mode=ccache par=1 wall_s=156 lines=7
+PASS CC4-warm-ccache jobs=8 mode=ccache par=1 wall_s=158 lines=7
+PASS CC5-ccache-par jobs=8 mode=ccache par=7 wall_s=37 lines=7
+SWEEP_DONE
+== results-CC1-cold-plain.csv lines=7 nonzero=0
+== results-CC2-plain2.csv lines=7 nonzero=0
+== results-CC3-cold-ccache.csv lines=7 nonzero=0
+== results-CC4-warm-ccache.csv lines=7 nonzero=0
+== results-CC5-ccache-par.csv lines=7 nonzero=0

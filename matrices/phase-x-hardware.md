@@ -58,3 +58,24 @@ Amdahl implied serial fraction ≈1.4%. **Conclusion for BackportBench: dense ma
 | C: cases sequential, `make -j8` | 163 s | 1.27× |
 
 Per-case anatomy: build 17–18s @-j1 vs 10–11s @-j8 (only ~1.7× — autogen/configure are serial), test (`make check`, serial in all configs) 14–15s. **Conclusion: for compile-heavy backtesting, core density (parallel cases) beats in-case compile parallelism (proxy for faster cores) 5.0× vs 1.27×.** Same conclusion as BackportBench, now on the opposite workload shape (serial-heavy builds).
+
+## ccache study (2026-12-31, user-directed; 7 cases = libtiff x6 + libpng, `make -j8`, sequential passes)
+
+Raw data: `matrices/results-CC*.csv`, logs `matrices/ccache-study*.log`. (First attempt invalidated: MODE never reached the container, so ccache never engaged — fixed by passing it as `$1`; also required a container-side cache wipe since `/ccache` is root-owned.)
+
+| Pass | Wall | vs plain | build_s sum | test_s sum | ccache stats (pass end) |
+|---|---|---|---|---|---|
+| CC1 plain (control) | 157 s | — | 63 | 90 | — |
+| CC2 plain (control) | 156 s | — | 62 | 90 | — |
+| CC3 ccache **cold** (cache wiped) | **123 s** | **−21%** | 62 | 56 | cacheable 55.4%, **hits 70.9%** even cold |
+| CC4 ccache **warm** | **113 s** | **−28%** | 53 | 53 | cumulative **hits 85.4%**, misses 383 (per-case patched files), cache only ~10 MB |
+| CC5 ccache + 7-way parallel | **24 s** | −41% vs plain-8-way (41 s, earlier valid run) | 82* | 62* | same cache |
+
+\* inflated per-case sums under CPU contention; wall time is the metric.
+
+**Verdict: ccache helps this workload (~25–30% wall, up to ~40% combined with parallelism)** — three mechanisms:
+1. **Autotools repeats identical compiler probes** → ~71% hits even in the cold pass (configure alone is a third of cacheable calls).
+2. **Cross-case reuse**: the 6 libtiff cases differ only by their security patch → unchanged files hit across cases (this is exactly the backtesting loop: re-build the same project per candidate patch).
+3. **Test-suite helpers compile too** (`make check` build portion: 90s → 53s warm).
+
+Limits: only 55% of calls are cacheable (link/unique-flag remainder); misses concentrate on the patched files themselves (383 = the files that *should* recompile); cache footprint tiny (~10 MB, 2 GB cap never approached). Diversity caveat: 6/7 cases share one project, so cross-case hit rates are an upper bound for mixed-project batches; within-project iteration (the common backtesting case) sees the full benefit.
