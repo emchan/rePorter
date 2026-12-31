@@ -275,6 +275,7 @@ Measured support (AMD Ryzen 7 7840HS, 8 physical cores / 16 threads, 2026-12-31)
 | Hash/fuzz loop (4M SHA-256 iterations, `multiprocessing`) | 3.67 s | 0.97 s (3.8×) | 0.68 s (5.4×) | 0.56 s (6.5×) | near-linear to 8 cores, hyperthreads add ~20% |
 | Cold container builds (`tests/results.log` history) | fuzz4all compile 535s, oss-fuzz-gen 213s, backportbench 63s, cybergym 55s, cybergym-e2e 29s — dominated by pip/apt downloads, identical on any core count until install/compile, which then parallelises as above | | | | |
 | BackportBench groundtruth eval, 8 instances (`--workers`, identical 8/8 success at every level) | 109 s | 55 s (2.0×) | 29 s (3.8×) | 15 s (7.3×) | near-linear to 8 workers; implied serial fraction ≈1.4% (Amdahl) — dense many-core wins for this benchmark |
+| patch-dataset compile sweep, 7 cases (libtiff×6+libpng) | serial `make -j1`: 207 s | 8-case parallel `make -j1`: **41 s (5.0×)** | serial `make -j8`: 163 s (1.27×) | in-case compile parallelism gains only ~1.7× (serial configure dominates); parallel cases win — density-first confirmed on compile-heavy workload too (`matrices/results-*.csv`) |
 | Single-core ceiling (`perf stat`, hash loop) | 1.94B cycles, 5.13B instructions, IPC 2.65, 0.57M cache-misses — a faster clock/IPC helps only this serial fraction | | | | |
 
 ---

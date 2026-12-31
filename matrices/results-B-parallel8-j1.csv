@@ -1,0 +1,7 @@
+RESULT_CASE libpng-CVE-2016-10087 B-parallel8-j1 build_rc=0 build_s=10 test_rc=0 test_s=5 pass=1 fail= poc_rc=na poc_s=0 asan_hits=na
+RESULT_CASE libtiff-CVE-2023-0795 B-parallel8-j1 build_rc=0 build_s=22 test_rc=0 test_s=18 pass=89 fail= poc_rc=0 poc_s=0 asan_hits=0
+RESULT_CASE libtiff-CVE-2023-0800 B-parallel8-j1 build_rc=0 build_s=22 test_rc=0 test_s=18 pass=89 fail= poc_rc=1 poc_s=0 asan_hits=0
+RESULT_CASE libtiff-CVE-2023-41175 B-parallel8-j1 build_rc=0 build_s=22 test_rc=0 test_s=18 pass=89 fail= poc_rc=1 poc_s=0 asan_hits=0
+RESULT_CASE libtiff-CVE-2022-3597 B-parallel8-j1 build_rc=0 build_s=22 test_rc=0 test_s=18 pass=89 fail= poc_rc=1 poc_s=0 asan_hits=0
+RESULT_CASE libtiff-CVE-2023-40745 B-parallel8-j1 build_rc=0 build_s=22 test_rc=0 test_s=18 pass=89 fail= poc_rc=1 poc_s=0 asan_hits=0
+RESULT_CASE libtiff-CVE-2023-3576 B-parallel8-j1 build_rc=0 build_s=22 test_rc=0 test_s=18 pass=89 fail= poc_rc=0 poc_s=0 asan_hits=0

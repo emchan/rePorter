@@ -46,3 +46,15 @@ Reading: parallel phases scale near-linearly to physical core count (hyperthread
 | 8 | 15 s | 7.3× |
 
 Amdahl implied serial fraction ≈1.4%. **Conclusion for BackportBench: dense many-core is unambiguously better** — per-instance work (container test suites) parallelises almost perfectly; per-core clock/IPC only affects the within-instance test execution, which is itself short. This is the strongest evidence for the density-first spend order above.
+
+## Patch-dataset compile-heavy scaling sweep (2026-12-31)
+
+7 cases (libtiff ×6, libpng ×1), ground-truth patches, privileged container + `setarch -R` + internal storage (see `matrices/per-patch-feasibility.md`). Per-case `build.sh`/`test.sh`/`poc.sh` timed; identical outcomes in all configs (build rc=0, tests 89 PASS libtiff / 1 PASS libpng, PoC 0 ASan hits where poc.sh exists). Raw per-case data: `matrices/results-{A,B,C}-*.csv`, log: `matrices/patch-dataset-sweep.log`.
+
+| Config | Wall (7 cases) | vs serial |
+|---|---|---|
+| A: cases sequential, `make -j1` | 207 s | 1.0× |
+| B: 7 cases parallel (8 slots), `make -j1` each | **41 s** | **5.0×** |
+| C: cases sequential, `make -j8` | 163 s | 1.27× |
+
+Per-case anatomy: build 17–18s @-j1 vs 10–11s @-j8 (only ~1.7× — autogen/configure are serial), test (`make check`, serial in all configs) 14–15s. **Conclusion: for compile-heavy backtesting, core density (parallel cases) beats in-case compile parallelism (proxy for faster cores) 5.0× vs 1.27×.** Same conclusion as BackportBench, now on the opposite workload shape (serial-heavy builds).
