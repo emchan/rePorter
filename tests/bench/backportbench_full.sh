@@ -40,7 +40,9 @@ log "start full run: $ALL_N instances, workers=$WORKERS chunk_max=$CHUNK_MAX gua
 vm_used() { docker run --rm "$HELPER_IMG" df -B1 / 2>/dev/null | awk 'NR==2{print $3}'; }
 
 run_chunk() { # $1=name $2=patch_list json
-  local name="$1" plist="$2" out="$WORK/out-$name"
+  local name="$1"
+  local plist="$2"
+  local out="$WORK/out-$name"
   rm -rf "$out"
   local S=$(date +%s) rc
   timeout 3600 docker run --rm \
