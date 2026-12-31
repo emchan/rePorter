@@ -17,7 +17,8 @@ Failure-mode taxonomy to record when (1)=no (directive 6): context drift / missi
 
 | Case | (1) | (2) | (3) | Verdict |
 |---|---|---|---|---|
-| socket.io-parser_71 (+_72/_145/_146, qs_94–97) | **yes** (groundtruth mode: harness `git apply /check/gold_patch.diff` inside instance image; 8/8 applied) | n/a — gold patches, no agent run (no LLM key) | **yes** — evaluator ran before/after test suites in each instance image; 8/8 backport_success, 0 apply-fail/empty at workers 1/2/4/8 (wall 109/55/29/15s) | **viable** for GT patches; django_220/232 not run (image pull cost) |
+| socket.io-parser_71 (+_72/_145/_146, qs_94–97) | **yes** (groundtruth mode: harness `git apply /check/gold_patch.diff` inside instance image; 8/8 applied) | n/a — gold patches, no agent run (no LLM key) | **yes** — evaluator ran before/after test suites in each instance image; 8/8 backport_success, 0 apply-fail/empty at workers 1/2/4/8 (wall 109/55/29/15s) | **viable** for GT patches |
+| **Full BackportBench (all 202, 2026-12-31)** | **yes** — 0 apply-fail across all 202 (gold patches apply in every instance image) | n/a (groundtruth mode) | **yes** — before/after test suites ran in all 202 instances: **198/202 backport_success**; failures: django_211/294/380 (p2p), django_620 (f2p) — gold-patch/instance properties, identical at every worker count | **viable for 198; 4 conditional** (gold patch fails its own instance oracle — see `matrices/backportbench-full.md`) |
 
 ## How to extend (once Docker + API keys exist)
 
