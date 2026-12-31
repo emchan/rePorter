@@ -1,0 +1,6 @@
+QEMU qemu-system-x86_64 MISSING
+QEMU qemu-system-aarch64 MISSING
+QEMU qemu-aarch64 MISSING
+QEMU qemu-arm MISSING
+QEMU qemu-riscv64 MISSING
+RESULT qemu-check done 2026-12-31T02:53:18Z host=x86_64 cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics

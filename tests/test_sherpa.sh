@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# tests/test_sherpa.sh - smoke test for sherpa (directives 3+10: container-only, no host fallback)
+# Pinned upstream commit: bf5ef12  Image: reporter/sherpa:bf5ef12  Dockerfile: tests/container/sherpa/Dockerfile
+set -euo pipefail
+PROJECT="sherpa"; SRC="github/sherpa"; COMMIT="$(git -C "$SRC" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+IMAGE="reporter/sherpa:bf5ef12"; DOCKERFILE="tests/container/sherpa/Dockerfile"; CONTEXT="github/sherpa"
+START=$(date +%s)
+fail() { echo "RESULT $PROJECT fail $(( $(date +%s) - START )) commit=$COMMIT $1"; exit 1; }
+command -v docker >/dev/null || fail docker_missing
+docker info >/dev/null 2>&1 || fail docker_daemon_missing_no_host_fallback_directive10
+# Build (cached/idempotent). Upstream Dockerfile preferred where one exists.
+docker build -q -t "$IMAGE" -f "$DOCKERFILE" "$CONTEXT" >/dev/null || fail docker_build_failed
+# Smoke command runs in container; source mounted READ-ONLY at /src (directive 10).
+docker run --rm --read-only -v "$PWD/$SRC:/src:ro" -w /src "$IMAGE" bash -c 'python3 harness_generator/batch_generate.py --help >/dev/null && echo sherpa_cli_ok' || fail smoke_failed_in_container
+echo "RESULT $PROJECT pass $(( $(date +%s) - START )) commit=$COMMIT image=$IMAGE"

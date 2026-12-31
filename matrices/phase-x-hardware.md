@@ -1,0 +1,16 @@
+# Phase × hardware-attribute matrix (directive 8)
+
+Evidence: `profiles/<phase>/*.txt` from `tests/profile_phases.sh` on AMD Ryzen 7 7840HS (16 threads), 2026-12-30. **perf is missing on this host**, so counters (cycles/cache-misses/branch-misses) are unavailable — profiles are `/usr/bin/time -v` elapsed/user/maxRSS of representative phase proxies (see script header). Recommendations below are therefore *provisional*: an attribute is marked only where the measured shape supports it; re-derive with `perf` inside containers before spending.
+
+| Phase | Profile (latest) | Binding constraint (evidence) | Spend on |
+|---|---|---|---|
+| compilation | compilation_20261230T205337Z_AMD_Ryzen_7_7840HS_w__Radeon_7.txt elapsed=0:00.62s user=0.40s maxrss=25MiB (time-fallback, perf missing) | Single-threaded gcc+proxy run: 41-65% CPU during short build, user≈elapsed — latency-bound tail, parallelism only via `make -j` (case `build.sh` uses `-j30`) | High-clock few fast cores; core density second (parallel builds) |
+| fuzzing | fuzzing_20261230T205337Z_AMD_Ryzen_7_7840HS_w__Radeon_7.txt elapsed=0:00.28s user=0.27s maxrss=14MiB (time-fallback, perf missing) | Steady ~94% single-core user time, tiny RSS (15 MiB) in proxy loop — throughput scales with independent workers | High core density (many parallel fuzz workers/containers) |
+| auditing | auditing_20261230T205337Z_AMD_Ryzen_7_7840HS_w__Radeon_7.txt elapsed=0:00.02s user=0.02s maxrss=11MiB (time-fallback, perf missing) | Proxy is trivially fast (0.02s, 11 MiB): real auditing is LLM-API-bound, not local CPU — local profile cannot show the binding constraint | Accelerator/API capacity for model inference; local CPU secondary |
+| regression testing | regression_20261230T205337Z_AMD_Ryzen_7_7840HS_w__Radeon_7.txt elapsed=0:00.05s user=0.04s maxrss=15MiB (time-fallback, perf missing) | Short CPU burst, 16 MiB RSS in proxy; real suites (`make check`, pytest) parallelise across cores and containers | High core density (parallel test shards) + memory capacity for many concurrent containers |
+
+Other attributes: storage latency for snapshot/image churn (CyberGym server data ~240GB, SEC-bench >200GB disk recommended in its README) — capacity, not in these micro-profiles; memory bandwidth not measurable without perf counters — **do not spend on bandwidth/AVX-512 claims from this data**.
+
+## Host note
+
+This host doubles as the profiling machine: Ryzen 7 7840HS, 8c/16t, AVX-512 present. Micro-proxy timings (all <1s) validate the profiling pipeline only; phase conclusions for real workloads (full builds, OSS-Fuzz campaigns, LLM auditing) require `perf` + containerised runs per directives 7/10.

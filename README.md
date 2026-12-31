@@ -216,6 +216,15 @@ Rules:
 - Mark rows that are hardware-bound (directive 4) so they are not silently skipped when only QEMU is available.
 - Regenerate the master list after any clone, removal, or commit bump, and commit the change alongside the matrices.
 
+### 10. Containerize uncontainerized projects
+
+Some cloned projects ship no Dockerfile. Every project must nonetheless be run inside a container: host builds and uncontainerized executions are prohibited. For each uncontainerized project:
+
+- Author `tests/container/<project>/Dockerfile` (pinned base image, project dependencies installed at image-build time) and run it via `docker build`/`docker run`, mounted read-only from `github/<clone-dir>`.
+- Record the image tag (including pinned upstream commit) in the project's `tests/test_<project>.sh` wrapper (directive 3); prefer the upstream Dockerfile when one exists.
+- A missing Docker daemon is a hard failure with a clear message — never fall back to running on the host.
+- Host `venv` setups are not a substitute for the container; keep them only as a documented fallback if Docker is unavailable.
+
 ---
 
 ## rePorter usage
