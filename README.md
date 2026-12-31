@@ -1,0 +1,265 @@
+# rePorter
+
+**Security Patch Backporting Feasibility Reporter**
+
+> **Disclaimer:** This project was AI-generated and may contain mistakes. It is provided for **educational purposes only**. Cloned repositories and projects retain their original licenses; nothing in this repository relicenses third-party work.
+
+rePorter is an analysis tool that evaluates the viability of backporting security patches from upstream projects to downstream distributions and forks. It helps maintainers, security teams, and developers make informed decisions about which vulnerabilities should be prioritized for backporting efforts.
+
+The project studies the emerging *security backporting matrix*: the systems that produce backports, the benchmarks that measure them, and the verification evidence required to trust them on real target stacks.
+
+---
+
+## The problem
+
+Code generation and vulnerability discovery have industrialized (AIxCC-class agents, LLM fuzzing, CyberGym-scale benchmarks), while confirmation, backport validation, and regression testing remain human-bound. A plausible patch is not a verified patch: even the strongest backporting systems leave a residual concentrated in structurally complex and cross-version changes. rePorter exists to make that residual visible and measurable.
+
+---
+
+## Related projects
+
+The following projects define the current state of the art and are the primary subjects of rePorter's analysis.
+
+| Project | Repository | Venue / status | Focus | License |
+|---------|-----------|----------------|-------|---------|
+| PortGPT | [OS3Lab/patch-backporting](https://github.com/OS3Lab/patch-backporting) + [OS3Lab/patch_dataset](https://github.com/OS3Lab/patch_dataset) | IEEE S&P 2026 | LLM-agent for end-to-end patch backporting; 89.15% on 1,815 cases, 62.33% on 146 complex cases; 9 kernel patches merged | MIT |
+| BackportBench | [BackportBench/BackportBench](https://github.com/BackportBench/BackportBench) | arXiv 2512.01396 | Multilingual backport benchmark: 202 tasks from PyPI, Maven, npm with executable Docker environments | MIT |
+| VeriPort | paper only ([arXiv:2606.22704](https://arxiv.org/abs/2606.22704)) | arXiv 2026 | Verified backporting via PoC + regression oracles; 95.3% resolve on BackportBench subset; 5,000+ verified patches in production | — |
+| CyberGym | [sunblaze-ucb/cybergym](https://github.com/sunblaze-ucb/cybergym) | arXiv 2506.02548 | 1,507 real-world vulnerability reproduction instances across 188 projects (UC Berkeley) | Apache-2.0 |
+| CyberGym-E2E | [sunblaze-ucb/cybergym-e2e](https://github.com/sunblaze-ucb/cybergym-e2e) | 2026 | End-to-end evaluation: discovery → PoC → patch | Apache-2.0 |
+| SEC-bench | [SEC-bench/SEC-bench](https://github.com/SEC-bench/SEC-bench) | NeurIPS 2025 | Automated benchmarking of LLM agents on real-world software security tasks (UIUC) | MIT |
+| Fuzz4All | [fuzz4all/fuzz4all](https://github.com/fuzz4all/fuzz4all) | ICSE 2024 | LLM-as-fuzzer across six input languages; 98 bugs found, 64 previously unknown | CC-BY-4.0 |
+| OSS-Fuzz-Gen | [google/oss-fuzz-gen](https://github.com/google/oss-fuzz-gen) | Google | LLM-powered fuzzing harness generation for OSS-Fuzz targets | Apache-2.0 |
+| SHERPA | [AIxCyberChallenge/sherpa](https://github.com/AIxCyberChallenge/sherpa) | AIxCC | Security harness engineering framework | MIT |
+
+Two further artifacts are **not** publicly cloneable and are tracked as literature only:
+
+- **VeriPort** — paper-only; no public end-to-end code at time of writing.
+- **Porting Benchmark** (ASE 2026, 1,234 cases) — Zenodo record 21785770; artifact access requires permission.
+
+---
+
+## Directives
+
+### 1. Clone the source repositories
+
+All upstream repositories are cloned into the `github/` subfolder, which is gitignored and never committed. Each clone is kept at its upstream default branch; record the pinned commit in the corresponding summary file.
+
+```bash
+mkdir -p github
+git clone https://github.com/OS3Lab/patch-backporting.git  github/portgpt
+git clone https://github.com/OS3Lab/patch_dataset.git       github/patch-dataset
+git clone https://github.com/BackportBench/BackportBench.git github/backportbench
+git clone https://github.com/sunblaze-ucb/cybergym.git       github/cybergym
+git clone https://github.com/sunblaze-ucb/cybergym-e2e.git   github/cybergym-e2e
+git clone https://github.com/SEC-bench/SEC-bench.git          github/sec-bench
+git clone https://github.com/fuzz4all/fuzz4all.git             github/fuzz4all
+git clone https://github.com/google/oss-fuzz-gen.git            github/oss-fuzz-gen
+git clone https://github.com/AIxCyberChallenge/sherpa.git       github/sherpa
+```
+
+After cloning, refresh every submodule and record provenance:
+
+```bash
+for d in github/*/; do
+  git -C "$d" submodule update --init --recursive --depth 1 || true
+  echo "$d @ $(git -C "$d" rev-parse --short HEAD) ($(git -C "$d" log -1 --format=%cs))"
+done | tee github/PINNED_COMMITS.txt
+```
+
+### 2. Maintain the summaries
+
+Every cloned project has a detailed markdown summary in `summary/`. Each summary must contain:
+
+1. **Overview** — what the project does and where it sits in the backporting/verification lifecycle.
+2. **Key results** — headline numbers with benchmark conditions attached (dataset, model, harness, attempt budget). Never quote a success rate without its substrate.
+3. **Architecture** — components, agent/tool design, and how it is executed (CLI, Docker, config).
+4. **Fit with rePorter** — what rePorter can borrow, integrate, or benchmark against.
+5. **Reproducibility notes** — pinned commit, dependencies, license, and known gaps (e.g., contamination risk for publicly known fixes).
+
+Summary files:
+
+| File | Project |
+|------|---------|
+| [summary/portgpt.md](summary/portgpt.md) | PortGPT (OS3Lab) |
+| [summary/backportbench.md](summary/backportbench.md) | BackportBench |
+| [summary/veriport.md](summary/veriport.md) | VeriPort (paper-only) |
+| [summary/cybergym.md](summary/cybergym.md) | CyberGym + CyberGym-E2E |
+| [summary/sec-bench.md](summary/sec-bench.md) | SEC-bench |
+| [summary/fuzz4all.md](summary/fuzz4all.md) | Fuzz4All |
+| [summary/oss-fuzz-gen.md](summary/oss-fuzz-gen.md) | OSS-Fuzz-Gen |
+| [summary/sherpa.md](summary/sherpa.md) | SHERPA |
+
+### 3. Create a testing script for each project
+
+For every cloned repository, create a testing script at `tests/test_<project>.sh` that answers: *does this project build, and can its evaluation harness run end-to-end on this machine?* Each script must:
+
+- Be self-contained and idempotent: `set -euo pipefail`, no side effects outside its own work directory.
+- Verify prerequisites (language runtime, Docker, GPU/accelerator) and fail with a clear message if missing.
+- Build or install the project in an isolated environment (venv or container).
+- Run the project's smallest available test/evaluation subset (smoke test, not full benchmark).
+- Emit a machine-readable result line: `RESULT <project> <pass|fail> <duration_s> <notes>`.
+- Record the pinned commit it tested, so results are reproducible.
+
+Template (`tests/_template.sh`):
+
+```bash
+#!/usr/bin/env bash
+# tests/test_<project>.sh — smoke test for <project>
+set -euo pipefail
+PROJECT="<project>"
+SRC="github/<clone-dir>"
+COMMIT="$(git -C "$SRC" rev-parse --short HEAD)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+START=$(date +%s)
+
+# 1. Prerequisites
+command -v python3 >/dev/null || { echo "RESULT $PROJECT fail 0 python3 missing"; exit 1; }
+
+# 2. Install (isolated)
+python3 -m venv "$WORK/venv"
+# shellcheck disable=SC1091
+source "$WORK/venv/bin/activate"
+pip install -q -r "$SRC/requirements.txt" || pip install -q "$SRC"
+
+# 3. Smoke test: smallest runnable evaluation subset
+# (adjust per project: unit tests, dry-run config, or one benchmark instance)
+# e.g. pytest "$SRC/tests" -x -q
+
+END=$(date +%s)
+echo "RESULT $PROJECT pass $((END-START)) commit=$COMMIT"
+```
+
+Run the full suite:
+
+```bash
+for t in tests/test_*.sh; do bash "$t" | tee -a tests/results.log; done
+```
+
+### 4. Evaluate QEMU-based backtesting feasibility
+
+When the target legacy hardware differs from the host running the tests, evaluate the feasibility of using QEMU with various levels of system CPU flags and feature support to emulate the target and facilitate backtesting:
+
+- Enumerate the CPU feature dimensions that matter for the patch under test: ISA extensions (SSE/AVX2/AVX-512, NEON/SVE, RVV), memory-tagging features, microcode-dependent mitigations, and errata-sensitive behavior.
+- For each dimension, define a QEMU `-cpu` configuration (e.g., `qemu64`, `max`, named CPU models with explicit feature masks via `+/-feature` flags) and record whether the emulated configuration is reachable on real hardware of the target generation.
+- Classify each benchmark instance as **QEMU-backtestable** (behavior depends only on emulable features) or **hardware-bound** (behavior depends on real silicon, firmware, microcode, or timing that QEMU cannot faithfully reproduce).
+
+** qemu-user cross-architecture emulation.** In addition to system-mode QEMU (which emulates a full machine), evaluate **qemu-user** mode (`qemu-arm`, `qemu-aarch64`, `qemu-riscv64`, etc., via binfmt_misc) to run binaries of other architectures directly on the host. This is the cheapest way to cover ISA-diverse targets without hardware:
+
+- Older x86-64 machines: QEMU system mode with a reduced `-cpu` model (e.g., pre-AVX2 `qemu64` or a named model with `+avx2` disabled) reproduces the feature surface an old machine exposes, including absent vector paths that trigger dispatch bugs.
+- Arm and RISC-V: qemu-user runs the target's test binaries natively-emulated, covering NEON/SVE and RVV code paths, different syscall ABIs, and different page-size/memory-model behavior without owning the hardware.
+- Record for each architecture: emulator version, `-cpu`/feature flags, guest kernel/libc versions, and whether the run is user-mode (syscall translation) or system-mode (full machine).
+
+**Limitation — functional smoke testing only.** QEMU results are functional smoke tests, not assurance. Some bugs reproduce only on certain hardware and firmware combinations (errata-specific faults, microcode-dependent mitigations, timing/race conditions, cache/coherency behavior). qemu-user in particular does not emulate microarchitecture (cache hierarchy, branch predictors, memory ordering costs), so timing-dependent and performance-sensitive bugs will not reproduce. A QEMU pass does not certify a backport for hardware-bound instances, and a QEMU failure may be an emulation artifact rather than a real regression. Every QEMU-derived result must be labeled with the emulated CPU model and feature set, and hardware-bound instances must be re-validated on real silicon before any feasibility claim is made.
+
+### 5. Build the coverage matrices
+
+Scan all cloned repositories and build two matrices under `matrices/`:
+
+1. **`matrices/repo-x-software.md`** — repo × software tested: for each repo, which target software/projects/benchmarks it evaluates (e.g., CyberGym → 188 OSS-Fuzz projects; BackportBench → PyPI/Maven/npm; OSS-Fuzz-Gen → 297 projects).
+2. **`matrices/repo-x-bugtype.md`** — repo × bug type: for each repo, which vulnerability/bug classes it targets or reports (e.g., SHERPA → CWE-122/193/770/415; OSS-Fuzz-Gen → OOB read/write, UAF; SEC-bench → PoC generation + patching).
+
+Derive both matrices from the actual cloned sources (READMEs, config files, benchmark definitions, bug lists) — not from memory. Cite the file or directory each cell is based on, and leave cells empty rather than guessing. Update the matrices whenever a repo is cloned, removed, or bumped to a new pinned commit.
+
+### 6. Per-patch feasibility evaluation
+
+For every candidate patch, evaluate three questions independently and record the answers in the patch's report row:
+
+1. **Clean applicability** — does the patch apply cleanly to each previous/target version? Test with `git apply --check`, three-way apply, and manual adaptation attempts; record the failure mode if it does not (context drift, missing API, renamed symbols, dependency propagation).
+2. **AI-adaptability** — can an AI agent adapt the patch so that it applies cleanly *and* passes the target version's test cases? Measure with the backporting agents under test (e.g., PortGPT, generic agent baselines) and record resolve rate per patch complexity class.
+3. **Test-case backportability** — can the test cases (PoC oracle, regression suite) themselves be backported cleanly? A patch that applies cleanly is not verified if its tests cannot run on the target version; record whether the test harness compiles and executes against the backported code.
+
+A patch is only marked **viable** when all three answers are yes; partial results (applies cleanly but tests cannot be backported) are recorded as **conditional** with the blocking reason.
+
+### 7. CPU profiling during backtesting
+
+While running the testing scripts and benchmark instances, gather CPU profiles to identify hotspots in each backtesting phase:
+
+- **Compilation** — building the target and the backported patch.
+- **Fuzzing** — input generation and execution (Fuzz4All, OSS-Fuzz-Gen, SHERPA harnesses).
+- **Auditing** — LLM-driven analysis, patch generation, and crash triage.
+- **Regression testing** — running the target's test suite against the backported code.
+
+Use `perf record`/`perf report` (or the platform equivalent) around each phase, capturing at minimum: cycles, instructions, cache misses, branch misses, and context switches. Store profiles under `profiles/<phase>/` with the pinned commit, CPU model, and phase label in the filename so profiles are traceable to a configuration.
+
+### 8. Hardware recommendations from profiles
+
+Based on the collected profiles, suggest for each phase/workload which hardware attribute is the binding constraint and therefore where to spend:
+
+- **High core density** — parallel test execution, fuzzing throughput, microVM hosting.
+- **High memory bandwidth / capacity** — proof libraries, corpora, snapshot pools, large-model inference.
+- **High-clock (few fast cores)** — compilation tails, elaboration, single-threaded analysis.
+- **Other attributes** — accelerator capacity for model inference, IPU/DPU for policy enforcement, storage latency for snapshot churn.
+
+Output the recommendation as a phase × hardware-attribute matrix in `matrices/phase-x-hardware.md`, with the profiling evidence (top hotspots, stall reasons) cited per cell. Recommendations must be derived from measured profiles, not assumed — an attribute is only recommended for a phase if the profiles show that phase is bound by it.
+
+### 9. Master list of all tests and tasks
+
+Maintain `tests/MASTER.md` as the single inventory of every test and task available across all cloned repos. Scan each repository for test entry points and record one row per test/task:
+
+| Column | Content |
+|--------|---------|
+| Repo | Which cloned repo the test belongs to |
+| Test/task | Name or identifier of the test, benchmark, or evaluation task |
+| Type | unit test · integration test · benchmark · fuzz campaign · evaluation harness · smoke test |
+| Location | Path within the repo (file or directory) |
+| Run command | Exact command to execute it |
+| Dependencies | Runtime, model API, Docker, GPU/accelerator, network access |
+| Last result | pass/fail/skipped with date and pinned commit |
+| Notes | Known flakiness, contamination risk, hardware-bound classification (per directive 4) |
+
+Rules:
+
+- Derive the list by scanning the actual cloned sources (`github/*/` — test directories, CI configs, Makefiles, benchmark definitions), not from memory; cite the path each row comes from.
+- Cross-link each row to its `tests/test_<project>.sh` wrapper (directive 3) where one exists.
+- Mark rows that are hardware-bound (directive 4) so they are not silently skipped when only QEMU is available.
+- Regenerate the master list after any clone, removal, or commit bump, and commit the change alongside the matrices.
+
+---
+
+## rePorter usage
+
+### Basic analysis
+
+```bash
+npx reporter analyze \
+  --target <repo-url> \
+  --upstream <upstream-repo> \
+  --output report.md
+```
+
+### Command-line options
+
+| Flag | Description |
+|------|-------------|
+| `--target` | The downstream repository to analyze (URL or local path) |
+| `--upstream` | Upstream security branch/tag containing the patch |
+| `--depth` | How many commits back to search for patches (default: 50) |
+| `--min-severity` | Minimum CVE severity to include in report (1-10, default: 7) |
+| `--output` | Output file path (default: stdout) |
+| `--json` | Output results as JSON instead of markdown |
+
+### Programmatic API
+
+```javascript
+const { analyze } = require('reporter');
+
+const result = await analyze({
+  target: 'https://github.com/example/dist-project',
+  upstream: 'https://github.com/example/upstream-project@v1.2.3',
+  depth: 50,
+});
+```
+
+---
+
+## Evidence conventions
+
+rePorter follows the discipline of the source literature it studies: every quantitative claim carries its benchmark conditions — dataset, model, harness, attempt budget, and date. Benchmark results are measurements, not guarantees; success rates from different systems are not comparable unless the substrate is pinned. See the summary files for per-project conditions.
+
+---
+
+## License
+
+MIT License — see [LICENSE](./LICENSE) for details.
