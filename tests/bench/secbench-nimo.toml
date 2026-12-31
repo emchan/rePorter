@@ -1,4 +1,6 @@
-# SEC-bench run config — local LLM on nimo (OpenCode lmstudio-nimo provider, qwen4).
+# SEC-bench run config — local LLM on nimo (OpenCode lmstudio-nimo provider).
+# Model switched to qwythos-9b-v2 per user ("lets try qwythos"): qwen4-35b-a3b is
+# loaded-but-unresponsive on nimo (5 probes, http=000); qwythos answers in ~8s.
 # Directives: 3 (container), 10 (agent runs in reporter/sec-bench container; instance
 # images public on Docker Hub), 11 (num-workers), 12 (instance images removed after run).
 # Model: qwen/qwen4-35b-a3b via LM Studio OpenAI-compatible endpoint on nimo (per user:
@@ -6,7 +8,9 @@
 
 [model]
 type = "LiteLLMModel"
-model_id = "qwen/qwen4-35b-a3b"
+# litellm needs a provider prefix to route even with api_base set; "openai/" selects the
+# OpenAI-compatible provider and is stripped before the request (verified: content="OK" in 2.8s).
+model_id = "openai/qwythos-9b-v2"
 # LM Studio accepts any non-empty key locally; real auth is not used.
 api_key = "lm-studio-local"
 api_base = "http://100.74.63.6:1234/v1"   # nimo (Tailscale); verified reachable from containers
@@ -39,4 +43,4 @@ auto_remove = true
 
 [task]
 type = "patch"        # vulnerability patching — closest task to backporting (directive 6)
-timeout_seconds = 3600
+timeout_seconds = 1800   # bounded first subset run
