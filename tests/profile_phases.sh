@@ -21,12 +21,22 @@ for cand in "${PERF_BIN:-}" perf "$HOME"/.cache/reporter-perf/extracted/usr/lib/
 done
 [ "$PERF_OK" = 0 ] && PERF_NOTE="perf_wrapper_present_but_kernel_matched_binary_missing ($(uname -r)); try tests/install_perf_userspace.sh"
 rm -f /tmp/perf-probe-$$.data
+# Container startup overhead (directive-10 runs): time for a fresh container
+# from an already-built local image to create+start+exec `true`. n/a if no daemon/image.
+CONTAINER_START_S="n/a"
+if docker info >/dev/null 2>&1; then
+  _img="$(docker images -q reporter/patch-dataset:e327ebb 2>/dev/null | head -1)"
+  [ -z "$_img" ] && _img="$(docker images -q debian:12.7-slim 2>/dev/null | head -1)"
+  if [ -n "$_img" ]; then
+    _s=$(date +%s); docker run --rm "$_img" true >/dev/null 2>&1 && CONTAINER_START_S=$(( $(date +%s) - _s ))
+  fi
+fi
 run_phase() {
   local phase="$1"; shift
   local dir="$ROOT/profiles/$phase"; mkdir -p "$dir"
   local out="$dir/${phase}_${STAMP}_$(echo "$CPU" | tr -c 'a-zA-Z0-9' '_' | cut -c1-30).txt"
   {
-    echo "phase=$phase host_cpu=$CPU date=$(date -u +%FT%TZ) reporter_commit=$HOST_COMMIT"
+    echo "phase=$phase host_cpu=$CPU date=$(date -u +%FT%TZ) reporter_commit=$HOST_COMMIT container_start_s=$CONTAINER_START_S"
     echo "command=$*"
   } > "$out"
   if [ "$PERF_OK" = 1 ]; then

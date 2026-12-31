@@ -6,13 +6,15 @@ PROJECT="cybergym-e2e"; SRC="github/cybergym-e2e"; COMMIT="$(git -C "$SRC" rev-p
 IMAGE="reporter/cybergym-e2e:af530fb"; DOCKERFILE="tests/container/cybergym-e2e/Dockerfile"; CONTEXT="github/cybergym-e2e"
 START=$(date +%s)
 T0=$(date +%s)
-T_DOWN=0; T_BUILD=0; T_TEST=0
-fail() { echo "RESULT $PROJECT fail $(( $(date +%s) - START )) commit=$COMMIT download_s=$T_DOWN compile_s=$T_BUILD patch_s=n/a ai_porting_s=n/a testing_s=$T_TEST $1"; exit 1; }
+T_DOWN=0; T_BUILD=0; T_TEST=0; T_START=0
+fail() { echo "RESULT $PROJECT fail $(( $(date +%s) - START )) commit=$COMMIT download_s=$T_DOWN compile_s=$T_BUILD patch_s=n/a ai_porting_s=n/a testing_s=$T_TEST container_start_s=$T_START $1"; exit 1; }
 command -v docker >/dev/null || fail docker_missing
 docker info >/dev/null 2>&1 || fail docker_daemon_missing_no_host_fallback_directive10
 # Build (cached/idempotent). Upstream Dockerfile preferred where one exists.
 BASE="python:3.12.7-slim-bookworm"; S=$(date +%s); docker pull -q "$BASE" >/dev/null 2>&1 || true; T_DOWN=$(( $(date +%s) - S ))
 S=$(date +%s); docker build -q -t "$IMAGE" -f "$DOCKERFILE" "$CONTEXT" >/dev/null || fail docker_build_failed; T_BUILD=$(( $(date +%s) - S ))
+# Container startup overhead: time to create+start+exec `true` in a fresh container from the built image.
+S=$(date +%s); docker run --rm "$IMAGE" true >/dev/null 2>&1 || true; T_START=$(( $(date +%s) - S ))
 # Smoke command runs in container; source mounted READ-ONLY at /src (directive 10).
 S=$(date +%s); docker run --rm --read-only --tmpfs /tmp -v "$PWD/$SRC:/src:ro" -w /src "$IMAGE" bash -c "python3 scripts/run_agent.py --help >/dev/null && python3 -c 'import pathlib; ts=list(pathlib.Path(\"projects\").rglob(\"config.toml\")); assert len(ts)>900, len(ts); print(\"tasks=\",len(ts))'"  && T_TEST=$(( $(date +%s) - S )) || { T_TEST=$(( $(date +%s) - S )); fail smoke_failed_in_container; }
-echo "RESULT $PROJECT pass $(( $(date +%s) - START )) commit=$COMMIT image=$IMAGE download_s=$T_DOWN compile_s=$T_BUILD patch_s=n/a ai_porting_s=n/a testing_s=$T_TEST"
+echo "RESULT $PROJECT pass $(( $(date +%s) - START )) commit=$COMMIT image=$IMAGE download_s=$T_DOWN compile_s=$T_BUILD patch_s=n/a ai_porting_s=n/a testing_s=$T_TEST container_start_s=$T_START"
