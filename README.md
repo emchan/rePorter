@@ -225,6 +225,15 @@ Some cloned projects ship no Dockerfile. Every project must nonetheless be run i
 - A missing Docker daemon is a hard failure with a clear message — never fall back to running on the host.
 - Host `venv` setups are not a substitute for the container; keep them only as a documented fallback if Docker is unavailable.
 
+### 11. Hyperthreading A/B evaluation
+
+Determine whether hyperthreading (HT) helps or hurts rePorter's workloads by re-running each test/benchmark at two parallelism levels: **one thread per physical core** vs **one thread per logical core (hyperthread)**. On the current host (8 physical / 16 logical) that is 8 vs 16 workers.
+
+- Apply uniformly: wrapper-level parallelism (`make -j`, BackportBench `--workers`, patch-dataset case concurrency, fuzz/hash loops) — vary *only* the thread/worker count between the two runs; every other condition (same instances/cases, same patches, cached images) stays fixed.
+- Report both wall times side by side (and per-phase timings per directive 3) in `matrices/phase-x-hardware.md`, including correctness counts — identical results at both levels are required for the comparison to be valid.
+- Interpret per phase: if 16 threads ≈ 8 threads, the phase is bound by something else (serial section, memory/IO, network) and HT siblings add nothing; if 16 threads is *slower*, HT contention hurts and physical-core staffing is the right default; if 16 threads wins materially, HT is worth keeping on.
+- Record the host topology (`lscpu`: physical cores, logical cores, HT flag) with every result so the comparison is reproducible on other hardware.
+
 ---
 
 ## rePorter usage
