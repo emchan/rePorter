@@ -234,6 +234,14 @@ Determine whether hyperthreading (HT) helps or hurts rePorter's workloads by re-
 - Interpret per phase: if 16 threads ≈ 8 threads, the phase is bound by something else (serial section, memory/IO, network) and HT siblings add nothing; if 16 threads is *slower*, HT contention hurts and physical-core staffing is the right default; if 16 threads wins materially, HT is worth keeping on.
 - Record the host topology (`lscpu`: physical cores, logical cores, HT flag) with every result so the comparison is reproducible on other hardware.
 
+### 12. Clean up old Docker images after each run
+
+Every benchmark run must leave the Docker VM no heavier than it found it (the daemon previously failed around ~150 GB of images on this host):
+
+- **Chunk large image sets:** pull a bounded batch → run the evaluation → `docker rmi` that batch's instance images → `docker image prune` (dangling layers) before pulling the next batch. Bound each batch so peak VM usage stays below the level at which the daemon previously failed; check usage (`df` inside a helper container) before each pull.
+- **After a full run:** sweep-remove all instance images for that benchmark (`docker rmi` over `backportbench/*`, `secb.*`, task images…), `docker container prune`, and `docker builder prune --keep-storage 5GB`; record `docker system df` before/after in the run log.
+- Keep only pinned base images and `reporter/*` harness images between runs — they are needed for the next run and are small relative to instance datasets.
+
 ---
 
 ## rePorter usage
