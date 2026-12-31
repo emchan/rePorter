@@ -267,6 +267,15 @@ const result = await analyze({
 
 For rePorter's backtesting workload, **dense many-core beats high-frequency few-core**: builds (`make -jN`), per-instance containers, fuzz campaigns, and regression shards are embarrassingly parallel, so throughput scales with core count, while the serial sections (configure/autogen, pip resolver, interpreter-bound auditing) are a small fraction. Spend in this order: 1) core density (32–64 moderate-clock cores), 2) RAM capacity for concurrent containers, 3) per-core clock, 4) network/storage throughput for image pulls — the largest cold-build costs measured here were downloads (fuzz4all 535s, oss-fuzz-gen 213s), not CPU. Detail and profiling evidence: [`matrices/phase-x-hardware.md`](matrices/phase-x-hardware.md) (directive 8).
 
+Measured support (AMD Ryzen 7 7840HS, 8 physical cores / 16 threads, 2026-12-31):
+
+| Workload | 1 worker | 4 workers | 8 workers | 16 workers | Scaling |
+|---|---|---|---|---|---|
+| Parallel gcc compile (16 C files, `xargs -P`) | 2197 ms | 556 ms (4.0×) | 349 ms (6.3×) | 288 ms (7.6×) | near-linear to physical core count |
+| Hash/fuzz loop (4M SHA-256 iterations, `multiprocessing`) | 3.67 s | 0.97 s (3.8×) | 0.68 s (5.4×) | 0.56 s (6.5×) | near-linear to 8 cores, hyperthreads add ~20% |
+| Cold container builds (`tests/results.log` history) | fuzz4all compile 535s, oss-fuzz-gen 213s, backportbench 63s, cybergym 55s, cybergym-e2e 29s — dominated by pip/apt downloads, identical on any core count until install/compile, which then parallelises as above | | | | |
+| Single-core ceiling (`perf stat`, hash loop) | 1.94B cycles, 5.13B instructions, IPC 2.65, 0.57M cache-misses — a faster clock/IPC helps only this serial fraction | | | | |
+
 ---
 
 ## Evidence conventions

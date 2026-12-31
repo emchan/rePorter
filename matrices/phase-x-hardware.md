@@ -15,6 +15,16 @@ Other attributes: storage latency for snapshot/image churn (CyberGym server data
 
 This host doubles as the profiling machine: Ryzen 7 7840HS, 8c/16t, AVX-512 present. Micro-proxy timings (all <1s) validate the profiling pipeline only; phase conclusions for real workloads (full builds, OSS-Fuzz campaigns, LLM auditing) require `perf` + containerised runs per directives 7/10.
 
+## Parallel-scaling measurements (2026-12-31, Ryzen 7 7840HS 8c/16t)
+
+| Workload | 1 | 4 | 8 | 16 workers |
+|---|---|---|---|---|
+| gcc compile ×16 files (`xargs -P`, wall ms) | 2197 | 556 (4.0×) | 349 (6.3×) | 288 (7.6×) |
+| SHA-256 fuzz loop, 4M iters (wall s) | 3.67 | 0.97 (3.8×) | 0.68 (5.4×) | 0.56 (6.5×) |
+| Single-core `perf stat` (hash loop) | cycles 1.94B, instructions 5.13B, IPC 2.65, cache-misses 0.57M, branch-misses 0.68M | | | |
+
+Reading: parallel phases scale near-linearly to physical core count (hyperthreading adds ~20% beyond 8) — dense many-core wins throughput. Per-core clock/IPC (IPC 2.65 here) bounds only the serial fraction (configure, pip resolver, interpreter-bound auditing), hence clock is spend priority #3, after density and RAM. Cold-build totals (fuzz4all 535s, oss-fuzz-gen 213s compile) are download-dominated and core-count-invariant until the install/compile step.
+
 ## Perf hotspot evidence (2026-12-31 run, `profiles/*/*20261230T215100Z*.txt`)
 
 | Phase | Top symbols (perf report, % overhead) | Interpretation |
