@@ -24,10 +24,18 @@ tools = ["python_interpreter", "cmd"]
 [dataset]
 name = "SEC-bench/SEC-bench"
 split = "eval"
-# Small first subset (keyless local-LLM smoke of the full pipeline); extend after it passes.
+# 8-instance subset (one per project) after 16-way run showed contention:
+# avg step 156s @ workers=16 vs ~50s @ workers=2 -> agents hit the 1800s cap.
+# wasm3.ossfuzz-42496369 solved in pilot (success=true).
 instance_ids = [
-    "njs.cve-2022-32414",
-    "wasm3.ossfuzz-42496369",
+    "njs.cve-2022-28049",
+    "gpac.cve-2023-5586",
+    "mruby.cve-2022-0240",
+    "libredwg.cve-2020-21816",
+    "libarchive.cve-2017-14503",
+    "faad2.cve-2018-20198",
+    "exiv2.cve-2018-19607",
+    "imagemagick.cve-2019-13309",
 ]
 
 [output]
@@ -43,4 +51,4 @@ auto_remove = true
 
 [task]
 type = "patch"        # vulnerability patching — closest task to backporting (directive 6)
-timeout_seconds = 1800   # bounded first subset run
+timeout_seconds = 3000   # 30 steps x ~75s/step at workers=4 (contention-measured)

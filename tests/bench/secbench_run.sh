@@ -11,6 +11,7 @@ MODEL_ID="qwythos-9b-v2"
 NIMO_IP=100.74.63.6; NIMO_PORT=1234
 OUT_HOST=/tmp/opencode/secbench-out
 EVALTMP_HOST=/tmp/opencode/secbench-evaltmp
+WORKERS="${SECB_WORKERS:-4}"   # contention-measured: 16-way => 156s/step, agents timed out
 mkdir -p "$OUT_HOST"
 START=$(date +%s)
 cleanup() { # directive 12: remove instance images + dangling layers, record df
@@ -34,13 +35,13 @@ echo "pre-flight ok in ${PROBE_S}s: $(head -c 120 /tmp/opencode/secbench-preflig
 
 # 1) Agent run (ai_porting phase): smolagent secb-run in container, config ro-mounted,
 #    outputs to host, docker socket for instance containers (public hwiwonlee/secb.eval.* images).
-echo "phase ai_porting: smolagent secb-run --num-workers 16"
+echo "phase ai_porting: smolagent secb-run --num-workers $WORKERS"
 S=$(date +%s)
 docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$CFG_HOST:/cfg/config.toml:ro" \
   -v "$OUT_HOST:/out" \
-  "$IMAGE" smolagent secb-run --config /cfg/config.toml --num-workers 16 \
+  "$IMAGE" smolagent secb-run --config /cfg/config.toml --num-workers "$WORKERS" \
   > /tmp/opencode/secbench-run.log 2>&1 || { tail -20 /tmp/opencode/secbench-run.log; fail secb_run_failed; }
 AI_S=$(( $(date +%s) - S ))
 SESSION=$(ls -dt "$OUT_HOST"/*/ 2>/dev/null | head -1)
@@ -62,7 +63,7 @@ docker run --rm \
   -v "$PWD/github/sec-bench:/src:ro" \
   "$IMAGE" python3 -m secb.evaluator.eval_instances \
     --input-dir "/out/$(basename "$SESSION")" --type patch --split eval \
-    --agent smolagent --num-workers 16 --output-dir /out/eval \
+    --agent smolagent --num-workers "$WORKERS" --output-dir /out/eval \
   > /tmp/opencode/secbench-eval.log 2>&1 || { tail -20 /tmp/opencode/secbench-eval.log; fail eval_failed; }
 TEST_S=$(( $(date +%s) - S ))
 
