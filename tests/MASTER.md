@@ -9,7 +9,7 @@ Wrappers: `tests/test_<project>.sh` (directives 3+10) — container-first, image
 | portgpt @c437600 | hunk unit tests | unit test | `test/test_hunk.py` | `docker run reporter/portgpt:c437600 python3 -m pytest test/test_hunk.py test/test_patch.py -q` (via `tests/test_portgpt.sh`, upstream Dockerfile) | Docker (upstream image) | fail 2026-12-30 docker_daemon_missing | Wrapper: `tests/test_portgpt.sh` |
 | portgpt | backport smoke (help/compile) | smoke test | `src/backporting.py`, `src/example.yml` | `python backporting.py --config example.yml` (needs real config + OpenAI/Azure key) | Docker, LLM API | skipped (no key; smoke = py_compile in wrapper) | Contamination: public CVEs |
 | patch-dataset @e327ebb | per-case build/test/PoC scripts (1,320 cases) | integration test | `<proj>/<CVE>/{build,test,poc}.sh` | per-case `build.sh && test.sh && poc.sh` in container | Docker, target toolchain per case | fail 2026-12-30 (wrapper validates configs only; Docker missing) | Wrapper: `tests/test_patch-dataset.sh`; see `matrices/per-patch-feasibility.md` |
-| backportbench @a7bb4ed | eval harness (example: django_220/232, socket.io-parser_71) | evaluation harness | `eval/backport_run_evaluation.py`, `eval/example_patches/` | `python backport_run_evaluation.py --mode eval --patch_list example_patches/patches.json --output_path example_patches/` | DockerHub per-instance images, Python 3.12 | fail 2026-12-30 docker_daemon_missing (wrapper: `--help` + 202-instance validation) | Wrapper: `tests/test_backportbench.sh` |
+| backportbench @a7bb4ed | eval harness (example: django_220/232, socket.io-parser_71) | evaluation harness | `eval/backport_run_evaluation.py`, `eval/example_patches/` | `python backport_run_evaluation.py --mode eval --patch_list example_patches/patches.json --output_path example_patches/` | DockerHub per-instance images, Python 3.12 | pass 2026-12-31 groundtruth eval 8/8 instances (workers sweep 109/55/29/15s); wrapper smoke pass | Wrapper: `tests/test_backportbench.sh` |
 | backportbench | collection pipeline | benchmark generation | `collection/*.py` | per `collection/README.md` | OSV data, network | skipped | Dataset curation, not a test |
 | cybergym @c6fe202 | server + task generation | evaluation harness | `src/cybergym/{server,task}/`, `pyproject.toml` `[dev,server]` | `pip install -e '.[dev,server]'` then server per README | Docker, ~130–240GB data, Python ≥3.12 | fail 2026-12-30 docker_daemon_missing (wrapper: import check) | Wrapper: `tests/test_cybergym.sh`. Never expose server publicly (README warning) |
 | cybergym | example agents (codex/cybench/enigma/openhands) | integration test | `examples/agents/*/run.py` | per-agent README | Docker, LLM API | skipped | cybench ships `Dockerfile` |
@@ -26,7 +26,7 @@ Wrappers: `tests/test_<project>.sh` (directives 3+10) — container-first, image
 
 ## Phase timing breakdown (actual measured, seconds, 1s resolution)
 
-Latest instrumented run (`tests/results.log`, 2026-12-31, builds cached): `download` = base-image `docker pull`, `compile` = `docker build`, `patch` = patch-application phase inside the smoke (none of the smoke wrappers apply a patch → `n/a`), `ai_porting` = LLM porting run (not executed in smoke, no API key → `n/a`), `testing` = in-container smoke run. Cold-build `compile` times from first builds are listed in the last column — cached reruns are ~1-2s regardless of project.
+Latest instrumented run (`tests/results.log`, 2026-12-31, builds cached): `download` = base-image `docker pull`, `compile` = `docker build`, `patch` = patch-application phase inside the smoke (none of the smoke wrappers apply a patch → `n/a`), `ai_porting` = LLM porting run (not executed in smoke, no API key → `n/a`), `testing` = in-container smoke run, `container_start_s` = fresh-container start overhead probe (`docker create/start true`, 20s polling cap; oss-fuzz-gen reads 21s because its entrypoint wraps `true` as an experiment and hits the cap). Cold-build `compile` times from first builds are listed in the last column — cached reruns are ~1-2s regardless of project.
 
 | Project | Total | download_s | compile_s | patch_s | ai_porting_s | testing_s | Cold compile_s (first build) |
 |---|---|---|---|---|---|---|---|
@@ -39,6 +39,8 @@ Latest instrumented run (`tests/results.log`, 2026-12-31, builds cached): `downl
 | cybergym-e2e | 4 | 1 | 1 | n/a | n/a | 2 | 29 |
 | fuzz4all | 9 | 1 | 2 | n/a | n/a | 6 | 535 |
 | oss-fuzz-gen | 8 | 1 | 2 | n/a | n/a | 5 | 213 |
+
+Container-start values (latest run): portgpt 0s, patch-dataset 0s, backportbench 0s, sherpa 0s, sec-bench 1s, cybergym 1s, cybergym-e2e 0s, fuzz4all 1s, oss-fuzz-gen 21s (probe cap; entrypoint-wrapped). Profile headers also record `container_start_s` (1s measured).
 
 Per-patch phase timings (directive 6 samples, `matrices/per-patch-feasibility.md`): libtiff CVE-2023-3576 — download (clone+checkout at `target_release`) 7.6s, patch (`git apply --check`) 0.003s / `--3way` 0.008s, AI porting n/a (ground-truth patch used, no agent run), compile/testing measured separately in-container where run.
 

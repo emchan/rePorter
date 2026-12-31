@@ -4,12 +4,12 @@ Gate: **viable** iff (1) clean applicability AND (2) AI-adaptability (applies + 
 
 ## Sample A — patch-dataset libtiff (real `git apply --check` against `target_release`)
 
-Target source fetched shallow at each case's `target_release` from its `project_url`; `real.patch` checked with plain and `--3way` apply. Build/test execution attempted in-container 2026-12-31 for CVE-2023-3576 (see table); CVE-2023-40745 not container-run.
+Target source fetched shallow at each case's `target_release` from its `project_url`; `real.patch` checked with plain and `--3way` apply. Build execution note (both cases): ASan-instrumented configure conftests hang nondeterministically (~17% of runs, ASLR-dependent ASan init hang in the Docker Desktop VM kernel; also loops on bind mounts). Validated workaround: run the case in a **privileged** container on **container-internal storage** under `setarch x86_64 -R` (30/30 conftest runs pass vs 25/30 without). `detect_leaks=0` does *not* fix it. Timings above are with this workaround.
 
 | Case | (1) Clean applicability | (2) AI-adaptability | (3) Test-case backportability | Verdict |
 |---|---|---|---|---|
-| libtiff/CVE-2023-3576 (`tools/tiffcrop.c`) | **yes** — `git apply --check` clean at `13f294c…` (0.003s); `--3way` clean (0.008s); download+checkout of target 7.6s | not measured (no LLM agent run; ground-truth patch applies, so adaptation need = none for GT patch) | **conditional** — `build.sh`/`test.sh` (`make check`)/`poc.sh` present; containerised build/test attempted 2026-12-31: **did not complete** — killed after 25m0.9s; `config.log` shows repeated ASan `DEADLYSIGNAL` during configure probes, no `build_asan/` produced, `test.sh` never ran | conditional: compile_s=>1500 (killed, incomplete), testing_s=n/a (not reached) |
-| libtiff/CVE-2023-40745 (`tools/tiffcp.c`) | **yes** — clean at `62169a2…` (`git apply --check` 0.002s), 3-way clean (0.003s) | not measured (same) | **conditional** — same script presence; build/test not container-run for this case | conditional: same |
+| libtiff/CVE-2023-3576 (`tools/tiffcrop.c`) | **yes** — `git apply --check` clean at `13f294c…` (0.003s), `--3way` 0.008s; download+checkout 7.6s | not measured via agent (no LLM key in env; GT patch needs no adaptation) | **yes** — case `build.sh`/`test.sh`/`poc.sh` executed in-container (see build note): compile 10s, `make check` 15s (88 PASS, 1 FAIL `testdeflatelaststripextradata.sh` — **also fails unpatched control**, pre-existing), PoC 0s rc=0 with 0 sanitizer hits vs control rc=1 LeakSanitizer | **viable** for GT patch (agent-adaptation term unmeasured, needs API key) |
+| libtiff/CVE-2023-40745 (`tools/tiffcp.c`) | **yes** — clean at `62169a2…` (`--check` 0.002s, 3-way 0.003s); download+checkout 4.8s | not measured via agent (same) | **yes** — compile 10s, `make check` 14s (88 PASS, same 1 pre-existing FAIL), PoC: patched = graceful error rc=1, 0 ASan hits vs control ASan SEGV | **viable** for GT patch (agent term unmeasured) |
 
 Failure-mode taxonomy to record when (1)=no (directive 6): context drift / missing API / renamed symbols / dependency propagation — none observed in Sample A (both clean).
 
@@ -17,7 +17,7 @@ Failure-mode taxonomy to record when (1)=no (directive 6): context drift / missi
 
 | Case | (1) | (2) | (3) | Verdict |
 |---|---|---|---|---|
-| django_220 / django_232 / socket.io-parser_71 | not measured — per-instance Docker image (`backportbench/django:220`…) not pulled (Docker daemon missing) | not measured (no agent run) | not measured (same) | conditional: blocked on Docker image pull + eval harness (`eval/backport_run_evaluation.py --mode eval`) |
+| socket.io-parser_71 (+_72/_145/_146, qs_94–97) | **yes** (groundtruth mode: harness `git apply /check/gold_patch.diff` inside instance image; 8/8 applied) | n/a — gold patches, no agent run (no LLM key) | **yes** — evaluator ran before/after test suites in each instance image; 8/8 backport_success, 0 apply-fail/empty at workers 1/2/4/8 (wall 109/55/29/15s) | **viable** for GT patches; django_220/232 not run (image pull cost) |
 
 ## How to extend (once Docker + API keys exist)
 

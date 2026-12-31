@@ -274,6 +274,7 @@ Measured support (AMD Ryzen 7 7840HS, 8 physical cores / 16 threads, 2026-12-31)
 | Parallel gcc compile (16 C files, `xargs -P`) | 2197 ms | 556 ms (4.0×) | 349 ms (6.3×) | 288 ms (7.6×) | near-linear to physical core count |
 | Hash/fuzz loop (4M SHA-256 iterations, `multiprocessing`) | 3.67 s | 0.97 s (3.8×) | 0.68 s (5.4×) | 0.56 s (6.5×) | near-linear to 8 cores, hyperthreads add ~20% |
 | Cold container builds (`tests/results.log` history) | fuzz4all compile 535s, oss-fuzz-gen 213s, backportbench 63s, cybergym 55s, cybergym-e2e 29s — dominated by pip/apt downloads, identical on any core count until install/compile, which then parallelises as above | | | | |
+| BackportBench groundtruth eval, 8 instances (`--workers`, identical 8/8 success at every level) | 109 s | 55 s (2.0×) | 29 s (3.8×) | 15 s (7.3×) | near-linear to 8 workers; implied serial fraction ≈1.4% (Amdahl) — dense many-core wins for this benchmark |
 | Single-core ceiling (`perf stat`, hash loop) | 1.94B cycles, 5.13B instructions, IPC 2.65, 0.57M cache-misses — a faster clock/IPC helps only this serial fraction | | | | |
 
 ---

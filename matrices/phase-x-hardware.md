@@ -33,3 +33,16 @@ Reading: parallel phases scale near-linearly to physical core count (hyperthread
 | fuzzing | `sha256_block_data_order_shaext` (libcrypto) 37.1%, `_PyEval_EvalFrameDefault` 15.8% | Proxy is hash-loop-bound; SHA-NI instructions used. Real fuzzers are coverage-feedback-bound — core density still the spend (parallel workers), ISA sha extensions a bonus. |
 | auditing | `_json scanstring_unicode` 11.6%, `_PyEval_EvalFrameDefault` 9.0%, `_Py_dict_lookup` 5.1% | Pure-Python interpreter+JSON parsing of the dataset; real auditing is LLM-API-bound as before. |
 | regression | `_PyEval_EvalFrameDefault` 12.2%, `_Py_hashtable_get` 6.8%, `_Py_dict_lookup` 6.5% | Interpreter-bound proxy; real suites parallelise — core density stands. |
+
+## BackportBench worker-scaling sweep (2026-12-31, groundtruth mode)
+
+8 npm instances (socket.io-parser ×4, qs ×4), images pre-pulled (~25s each), evaluator in-container with Docker socket mounted. Identical results at every level (8/8 backport success, 0 apply fails):
+
+| Workers | Wall time | Speedup |
+|---|---|---|
+| 1 | 109 s | 1.0× |
+| 2 | 55 s | 2.0× |
+| 4 | 29 s | 3.8× |
+| 8 | 15 s | 7.3× |
+
+Amdahl implied serial fraction ≈1.4%. **Conclusion for BackportBench: dense many-core is unambiguously better** — per-instance work (container test suites) parallelises almost perfectly; per-core clock/IPC only affects the within-instance test execution, which is itself short. This is the strongest evidence for the density-first spend order above.

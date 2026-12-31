@@ -1,0 +1,323 @@
+phase=auditing host_cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics date=2026-12-31T05:19:17Z reporter_commit=27a066f container_start_s=1
+command=python3 -c 
+import json,collections
+for l in open('/home/atc/rePorter/github/backportbench/eval/final_backportbench.jsonl'):
+    j=json.loads(l); assert 'instance_id' in j
+print('audited')
+tool=perf
+audited
+[ perf record: Woken up 2 times to write data ]
+[ perf record: Captured and wrote 0.024 MB /home/atc/rePorter/profiles/auditing/auditing_20261230T231915Z.data (411 samples) ]
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 112  of event 'cycles:u'
+# Event count (approx.): 73697917
+#
+# Overhead  Command  Shared Object                          Symbol                                      
+# ........  .......  .....................................  ............................................
+#
+    10.75%  python3  _json.cpython-314-x86_64-linux-gnu.so  [.] scanstring_unicode
+     9.50%  python3  python3.14                             [.] _PyEval_EvalFrameDefault
+     6.80%  python3  python3.14                             [.] _copy_characters.lto_priv.0
+     5.38%  python3  python3.14                             [.] _Py_dict_lookup
+     2.72%  python3  python3.14                             [.] r_object
+     2.66%  python3  python3.14                             [.] dict_traverse.lto_priv.0
+     2.65%  python3  python3.14                             [.] deduce_unreachable
+     2.37%  python3  python3.14                             [.] unicode_dealloc.lto_priv.0
+     2.36%  python3  python3.14                             [.] PyList_Append
+     2.28%  python3  python3.14                             [.] _PyUnicodeWriter_WriteSubstring
+     2.13%  python3  python3.14                             [.] _PyCode_New
+     2.01%  python3  python3.14                             [.] visit_reachable.lto_priv.0
+     1.35%  python3  python3.14                             [.] _io__Buffered_close.lto_priv.0
+     1.35%  python3  python3.14                             [.] tuple_traverse.lto_priv.0
+     1.33%  python3  libc.so.6                              [.] 0x00000000001a1313
+     1.33%  python3  python3.14                             [.] code_dealloc.lto_priv.0
+     1.32%  python3  python3.14                             [.] PyObject_GC_Del
+     1.31%  python3  libc.so.6                              [.] 0x00000000000a98fb
+     1.28%  python3  python3.14                             [.] PyUnicode_Substring
+     1.25%  python3  python3.14                             [.] object_vacall.lto_priv.0
+     1.23%  python3  python3.14                             [.] PyObject_IsTrue
+     1.20%  python3  libc.so.6                              [.] 0x00000000000abb2f
+     1.14%  python3  libc.so.6                              [.] 0x00000000000abe53
+     1.12%  python3  python3.14                             [.] PyType_FromMetaclass
+     1.09%  python3  python3.14                             [.] listiter_dealloc.lto_priv.0
+     1.08%  python3  python3.14                             [.] dict_setdefault_ref_lock_held.lto_priv.0
+     1.07%  python3  python3.14                             [.] take_gil.lto_priv.0
+     1.07%  python3  python3.14                             [.] r_string.lto_priv.0
+     1.07%  python3  libc.so.6                              [.] 0x00000000001a1bba
+     1.06%  python3  python3.14                             [.] Py_XDECREF.lto_priv.89.lto_priv.0
+     1.05%  python3  python3.14                             [.] _PyEval_Vector
+     1.05%  python3  python3.14                             [.] _PyObject_GenericGetAttrWithDict
+     1.04%  python3  python3.14                             [.] list_dealloc.lto_priv.0
+     1.03%  python3  python3.14                             [.] structseq_dealloc.lto_priv.0
+     1.02%  python3  python3.14                             [.] _PyDictKeys_StringLookup
+     1.02%  python3  python3.14                             [.] _Py_Specialize_LoadAttr
+     1.01%  python3  python3.14                             [.] tuple_dealloc.lto_priv.0
+     1.01%  python3  python3.14                             [.] PyNumber_AsSsize_t
+     1.00%  python3  python3.14                             [.] _Py_Dealloc
+     0.98%  python3  python3.14                             [.] create_stdio.isra.0
+     0.98%  python3  [unknown]                              [k] 0xffffffff820000ab
+     0.97%  python3  python3.14                             [.] PyNumber_Add
+     0.96%  python3  python3.14                             [.] r_long.lto_priv.0
+     0.94%  python3  libc.so.6                              [.] 0x00000000000abd18
+     0.93%  python3  libc.so.6                              [.] 0x00000000001a0527
+     0.90%  python3  libc.so.6                              [.] 0x00000000000e1396
+     0.88%  python3  python3.14                             [.] type_new.lto_priv.0
+     0.85%  python3  python3.14                             [.] PyObject_Malloc
+     0.84%  python3  python3.14                             [.] unicode_write_widechar.isra.0
+     0.83%  python3  python3.14                             [.] PyUnicode_FromKindAndData
+     0.81%  python3  libc.so.6                              [.] 0x000000000019b922
+     0.79%  python3  [unknown]                              [k] 0xffffffff8323fe8c
+     0.76%  python3  python3.14                             [.] _PyEval_LoadName
+     0.61%  python3  python3.14                             [.] type_ready.lto_priv.0
+     0.56%  python3  python3.14                             [.] PyTuple_Pack.constprop.1
+     0.48%  python3  python3.14                             [.] descr_new.lto_priv.0
+     0.45%  python3  libc.so.6                              [.] 0x00000000001a1c07
+     0.45%  python3  libc.so.6                              [.] malloc
+     0.44%  python3  python3.14                             [.] _Py_hashtable_get
+     0.38%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000026965
+     0.38%  python3  libc.so.6                              [.] 0x000000000019f2a2
+     0.36%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000f9d2
+     0.26%  python3  [unknown]                              [k] 0xffffffff8200133d
+     0.18%  python3  libm.so.6                              [.] sinf32
+     0.17%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000a630
+     0.15%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000028784
+     0.10%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000026976
+     0.07%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000002105f
+     0.03%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001591c
+     0.01%  python3  [unknown]                              [k] 0xffffffff82001320
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000002025a
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201ff
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201c5
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001f533
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201c0
+
+
+# Samples: 105  of event 'instructions:u'
+# Event count (approx.): 124530926
+#
+# Overhead  Command  Shared Object                          Symbol                                      
+# ........  .......  .....................................  ............................................
+#
+    25.35%  python3  _json.cpython-314-x86_64-linux-gnu.so  [.] scanstring_unicode
+     5.45%  python3  python3.14                             [.] ucs2lib_find_max_char.lto_priv.0
+     4.90%  python3  python3.14                             [.] _Py_dict_lookup
+     4.37%  python3  python3.14                             [.] _Py_hashtable_get
+     3.83%  python3  python3.14                             [.] PyUnicode_Substring
+     3.52%  python3  python3.14                             [.] _PyCode_New
+     3.43%  python3  python3.14                             [.] _PyEval_EvalFrameDefault
+     2.77%  python3  python3.14                             [.] resize_compact.lto_priv.0
+     2.46%  python3  python3.14                             [.] PyUnicode_FromKindAndData
+     2.44%  python3  python3.14                             [.] type_new.lto_priv.0
+     2.20%  python3  python3.14                             [.] subtype_traverse.lto_priv.0
+     2.16%  python3  python3.14                             [.] meth_traverse.lto_priv.0
+     2.11%  python3  python3.14                             [.] PyUnicodeWriter_Create
+     2.02%  python3  python3.14                             [.] _Py_Dealloc
+     1.98%  python3  python3.14                             [.] buffer_callmethod_onearg.lto_priv.0.cold
+     1.91%  python3  libc.so.6                              [.] 0x00000000001a156a
+     1.83%  python3  python3.14                             [.] tuple_dealloc.lto_priv.0
+     1.69%  python3  python3.14                             [.] pop_lock_held.lto_priv.0
+     1.62%  python3  python3.14                             [.] _PyObject_GenericGetAttrWithDict
+     1.50%  python3  python3.14                             [.] unicode_hash.lto_priv.0
+     1.38%  python3  python3.14                             [.] find_control_char.part.0.lto_priv.0
+     1.24%  python3  python3.14                             [.] PyUnicodeWriter_WriteSubstring
+     1.00%  python3  python3.14                             [.] _PyUnicode_InternImmortal
+     0.98%  python3  python3.14                             [.] _PyCode_Validate
+     0.95%  python3  python3.14                             [.] list_dealloc.lto_priv.0
+     0.91%  python3  libc.so.6                              [.] 0x00000000000abb1e
+     0.87%  python3  python3.14                             [.] PyMem_RawFree
+     0.86%  python3  python3.14                             [.] deduce_unreachable
+     0.86%  python3  python3.14                             [.] unicode_decode_utf8.lto_priv.0
+     0.85%  python3  python3.14                             [.] PyObject_GC_Del
+     0.85%  python3  python3.14                             [.] unicode_dealloc.lto_priv.0
+     0.84%  python3  libc.so.6                              [.] 0x00000000001a0527
+     0.84%  python3  python3.14                             [.] r_long.lto_priv.0
+     0.83%  python3  python3.14                             [.] r_object
+     0.82%  python3  python3.14                             [.] PyDict_GetItemRef
+     0.82%  python3  python3.14                             [.] PyMapping_GetOptionalItem
+     0.82%  python3  libc.so.6                              [.] 0x000000000019f2a2
+     0.80%  python3  libc.so.6                              [.] 0x0000000000030f8d
+     0.79%  python3  python3.14                             [.] _PyObject_GenericSetAttrWithDict
+     0.78%  python3  python3.14                             [.] visit_reachable.lto_priv.0
+     0.77%  python3  python3.14                             [.] PyDict_Contains
+     0.76%  python3  python3.14                             [.] insert_to_emptydict.isra.0
+     0.76%  python3  python3.14                             [.] siphash13.lto_priv.0
+     0.64%  python3  python3.14                             [.] dictresize.isra.0
+     0.56%  python3  python3.14                             [.] pycore_init_types
+     0.19%  python3  libc.so.6                              [.] 0x0000000000057cd3
+     0.13%  python3  python3.14                             [.] _mi_prim_getenv.constprop.0
+     0.13%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000288e8
+     0.12%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000a5d0
+     0.12%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000f8f5
+     0.12%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000f8de
+     0.05%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000274de
+     0.01%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001598b
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000015997
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001e218
+     0.00%  python3  [unknown]                              [k] 0xffffffff8323fe8c
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000002025a
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201ff
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201c5
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001f533
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201c0
+     0.00%  python3  [unknown]                              [k] 0xffffffff82001320
+
+
+# Samples: 92  of event 'cache-misses:u'
+# Event count (approx.): 749930
+#
+# Overhead  Command  Shared Object                          Symbol                                  
+# ........  .......  .....................................  ........................................
+#
+    10.29%  python3  python3.14                             [.] _PyEval_EvalFrameDefault
+     7.40%  python3  python3.14                             [.] _Py_dict_lookup
+     4.85%  python3  python3.14                             [.] tuple_traverse.lto_priv.0
+     4.26%  python3  python3.14                             [.] PyObject_GC_Del
+     4.00%  python3  python3.14                             [.] unicode_dealloc.lto_priv.0
+     3.58%  python3  python3.14                             [.] deduce_unreachable
+     2.68%  python3  python3.14                             [.] _Py_hashtable_get
+     2.45%  python3  python3.14                             [.] list_dealloc.lto_priv.0
+     2.28%  python3  python3.14                             [.] _Py_type_getattro
+     1.99%  python3  python3.14                             [.] slice_traverse.lto_priv.0
+     1.74%  python3  python3.14                             [.] PyErr_ExceptionMatches
+     1.70%  python3  python3.14                             [.] dict_subscript.lto_priv.0
+     1.68%  python3  libc.so.6                              [.] 0x00000000000aa941
+     1.64%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000008341
+     1.61%  python3  python3.14                             [.] PyMem_Malloc
+     1.61%  python3  python3.14                             [.] _PyObject_GenericGetAttrWithDict
+     1.60%  python3  python3.14                             [.] method_vectorcall_VARARGS.lto_priv.0
+     1.59%  python3  python3.14                             [.] type_ready.lto_priv.0
+     1.57%  python3  python3.14                             [.] insert_to_emptydict.isra.0
+     1.56%  python3  python3.14                             [.] PyUnicode_FromKindAndData
+     1.55%  python3  python3.14                             [.] memory_getbuf.lto_priv.0
+     1.53%  python3  libc.so.6                              [.] 0x000000000019b9d1
+     1.52%  python3  python3.14                             [.] intern_common.lto_priv.0
+     1.52%  python3  libc.so.6                              [.] 0x00000000000ab765
+     1.52%  python3  python3.14                             [.] r_string.lto_priv.0
+     1.51%  python3  python3.14                             [.] PyImport_ImportModuleLevelObject
+     1.51%  python3  python3.14                             [.] PyObject_GetBuffer
+     1.50%  python3  libc.so.6                              [.] 0x00000000001a1ba9
+     1.48%  python3  python3.14                             [.] long_richcompare.lto_priv.0
+     1.48%  python3  [unknown]                              [k] 0xffffffff82000084
+     1.43%  python3  _json.cpython-314-x86_64-linux-gnu.so  [.] scanstring_unicode
+     1.33%  python3  python3.14                             [.] dict_traverse.lto_priv.0
+     1.31%  python3  python3.14                             [.] _PyObject_MakeTpCall
+     1.30%  python3  python3.14                             [.] PyObject_GetOptionalAttr
+     1.30%  python3  python3.14                             [.] get_exception_handler.lto_priv.0
+     1.29%  python3  python3.14                             [.] _PyType_AllocNoTrack
+     1.24%  python3  python3.14                             [.] PyMem_Realloc
+     1.18%  python3  libc.so.6                              [.] realloc
+     1.17%  python3  python3.14                             [.] PyFunction_NewWithQualName
+     1.12%  python3  python3.14                             [.] visit_reachable.lto_priv.0
+     1.11%  python3  python3.14                             [.] unicode_startswith.lto_priv.0
+     0.96%  python3  python3.14                             [.] set_traverse.lto_priv.0
+     0.96%  python3  python3.14                             [.] _Py_Specialize_LoadAttr
+     0.95%  python3  python3.14                             [.] subtype_traverse.lto_priv.0
+     0.91%  python3  python3.14                             [.] type_mro_modified
+     0.90%  python3  python3.14                             [.] _Py_Specialize_Call
+     0.83%  python3  python3.14                             [.] _PyFunction_Vectorcall
+     0.68%  python3  libc.so.6                              [.] cfree
+     0.67%  python3  python3.14                             [.] _PyFrame_ClearExceptCode
+     0.66%  python3  python3.14                             [.] _PyDict_LookupIndex
+     0.58%  python3  libc.so.6                              [.] getenv
+     0.38%  python3  python3.14                             [.] _PyObject_GC_New
+     0.38%  python3  python3.14                             [.] _PyObject_GC_NewVar
+     0.36%  python3  libc.so.6                              [.] 0x00000000001a142d
+     0.32%  python3  libc.so.6                              [.] 0x00000000001a1bc7
+     0.29%  python3  libc.so.6                              [.] 0x00000000000a1c36
+     0.25%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000a3a5
+     0.24%  python3  libc.so.6                              [.] pthread_key_create
+     0.22%  python3  libm.so.6                              [.] __pow_finite
+     0.22%  python3  [unknown]                              [k] 0xffffffff82001330
+     0.13%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000015ccc
+     0.07%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000006984
+     0.03%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000215ae
+     0.03%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001c934
+     0.02%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000019796
+     0.01%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001e1c1
+     0.00%  python3  [unknown]                              [k] 0xffffffff82001320
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201c5
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001f533
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201c0
+
+
+# Samples: 102  of event 'branch-misses:u'
+# Event count (approx.): 870947
+#
+# Overhead  Command  Shared Object                          Symbol                                    
+# ........  .......  .....................................  ..........................................
+#
+    15.18%  python3  python3.14                             [.] _PyEval_EvalFrameDefault
+     7.26%  python3  python3.14                             [.] _Py_dict_lookup
+     4.43%  python3  python3.14                             [.] _Py_hashtable_get
+     3.46%  python3  python3.14                             [.] unicode_dealloc.lto_priv.0
+     3.15%  python3  python3.14                             [.] dictresize.isra.0
+     2.76%  python3  _json.cpython-314-x86_64-linux-gnu.so  [.] scanstring_unicode
+     2.69%  python3  python3.14                             [.] _PyCode_New
+     2.25%  python3  python3.14                             [.] list_traverse.lto_priv.0
+     2.11%  python3  python3.14                             [.] insertdict.isra.0
+     2.04%  python3  python3.14                             [.] dictkeys_decref.part.0.constprop.0
+     1.98%  python3  python3.14                             [.] gc_collect_main.lto_priv.0
+     1.76%  python3  python3.14                             [.] PyUnicodeWriter_Discard
+     1.74%  python3  python3.14                             [.] func_traverse.lto_priv.0
+     1.62%  python3  python3.14                             [.] dict_traverse.lto_priv.0
+     1.60%  python3  python3.14                             [.] PyList_New
+     1.58%  python3  python3.14                             [.] _PyObject_GenericGetAttrWithDict
+     1.52%  python3  python3.14                             [.] type_traverse.lto_priv.0
+     1.49%  python3  python3.14                             [.] tuple_dealloc.lto_priv.0
+     1.49%  python3  python3.14                             [.] mro_implementation_unlocked.lto_priv.0
+     1.48%  python3  python3.14                             [.] r_object
+     1.47%  python3  libc.so.6                              [.] 0x00000000001a1bba
+     1.47%  python3  python3.14                             [.] _Py_type_getattro_impl
+     1.46%  python3  python3.14                             [.] update_code_filenames.lto_priv.0
+     1.46%  python3  python3.14                             [.] PySequence_Tuple
+     1.46%  python3  python3.14                             [.] _PyObject_GC_New
+     1.45%  python3  python3.14                             [.] _Py_Dealloc
+     1.44%  python3  python3.14                             [.] PyUnicode_FromKindAndData
+     1.43%  python3  python3.14                             [.] type_new.lto_priv.0
+     1.43%  python3  python3.14                             [.] _PyEval_FrameClearAndPop
+     1.43%  python3  libc.so.6                              [.] 0x000000000019836b
+     1.41%  python3  libc.so.6                              [.] 0x00000000000acec9
+     1.41%  python3  python3.14                             [.] PyType_GenericAlloc
+     1.39%  python3  python3.14                             [.] inversion_rule
+     1.36%  python3  libc.so.6                              [.] 0x00000000000a99dd
+     1.35%  python3  python3.14                             [.] ucs2lib_find_max_char.lto_priv.0
+     1.33%  python3  python3.14                             [.] r_long.lto_priv.0
+     1.28%  python3  libc.so.6                              [.] 0x00000000000a98e3
+     1.20%  python3  libc.so.6                              [.] 0x00000000000aba87
+     1.16%  python3  python3.14                             [.] PyUnicode_FromWideChar
+     1.14%  python3  libc.so.6                              [.] 0x00000000001a1304
+     1.03%  python3  libc.so.6                              [.] 0x00000000000ab761
+     0.99%  python3  python3.14                             [.] PyObject_GC_Del
+     0.99%  python3  libc.so.6                              [.] getenv
+     0.96%  python3  python3.14                             [.] code_dealloc.lto_priv.0
+     0.94%  python3  python3.14                             [.] _Py_Specialize_Call
+     0.85%  python3  libc.so.6                              [.] 0x0000000000198227
+     0.84%  python3  python3.14                             [.] _copy_characters.lto_priv.0
+     0.75%  python3  python3.14                             [.] visit_reachable.lto_priv.0
+     0.70%  python3  libc.so.6                              [.] 0x00000000000abd89
+     0.64%  python3  python3.14                             [.] unicode_decode_utf8.lto_priv.0
+     0.58%  python3  python3.14                             [.] type_ready.lto_priv.0
+     0.48%  python3  python3.14                             [.] hashtable_rehash.lto_priv.0
+     0.25%  python3  libc.so.6                              [.] 0x00000000000ab5b2
+     0.18%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000a586
+     0.17%  python3  libc.so.6                              [.] 0x000000000003764c
+     0.15%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000b12e
+     0.09%  python3  libm.so.6                              [.] __atan2_finite
+     0.09%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000000f41a
+     0.08%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000224af
+     0.06%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000002a31
+     0.04%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000211a3
+     0.02%  python3  ld-linux-x86-64.so.2                   [.] 0x0000000000015988
+     0.00%  python3  [unknown]                              [k] 0xffffffff82001320
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000002025a
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x000000000001f533
+     0.00%  python3  ld-linux-x86-64.so.2                   [.] 0x00000000000201c5
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#
