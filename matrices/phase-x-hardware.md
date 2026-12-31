@@ -14,3 +14,12 @@ Other attributes: storage latency for snapshot/image churn (CyberGym server data
 ## Host note
 
 This host doubles as the profiling machine: Ryzen 7 7840HS, 8c/16t, AVX-512 present. Micro-proxy timings (all <1s) validate the profiling pipeline only; phase conclusions for real workloads (full builds, OSS-Fuzz campaigns, LLM auditing) require `perf` + containerised runs per directives 7/10.
+
+## Perf hotspot evidence (2026-12-31 run, `profiles/*/*20261230T215100Z*.txt`)
+
+| Phase | Top symbols (perf report, % overhead) | Interpretation |
+|---|---|---|
+| compilation | `libm.so.6` sin() stubs 22.3%+14.1%, `main` 5.9% (proxy workload) | Dominated by math-library compute in the proxy itself; real compilation phases are compiler-internal (cc1) — re-profile with a real project build before spending on clocks. |
+| fuzzing | `sha256_block_data_order_shaext` (libcrypto) 37.1%, `_PyEval_EvalFrameDefault` 15.8% | Proxy is hash-loop-bound; SHA-NI instructions used. Real fuzzers are coverage-feedback-bound — core density still the spend (parallel workers), ISA sha extensions a bonus. |
+| auditing | `_json scanstring_unicode` 11.6%, `_PyEval_EvalFrameDefault` 9.0%, `_Py_dict_lookup` 5.1% | Pure-Python interpreter+JSON parsing of the dataset; real auditing is LLM-API-bound as before. |
+| regression | `_PyEval_EvalFrameDefault` 12.2%, `_Py_hashtable_get` 6.8%, `_Py_dict_lookup` 6.5% | Interpreter-bound proxy; real suites parallelise — core density stands. |

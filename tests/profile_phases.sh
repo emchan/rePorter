@@ -10,11 +10,17 @@ STAMP="$(date +%Y%m%dT%H%M%SZ)"
 CPU="$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')"
 HOST_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo uncommitted)"
 # perf wrapper may exist without a kernel-matched binary (seen on WSL2: "perf not found for kernel ...").
-PERF_OK=0; PERF_NOTE="perf_missing"
-if command -v perf >/dev/null 2>&1; then
-  if timeout 15 perf record -e cycles -o /tmp/perf-probe-$$.data true >/dev/null 2>&1; then PERF_OK=1; PERF_NOTE="perf_working"; else PERF_NOTE="perf_wrapper_present_but_kernel_matched_binary_missing ($(uname -r))"; fi
-  rm -f /tmp/perf-probe-$$.data
-fi
+# Candidates, in order: $PERF_BIN, system perf, userspace-extracted generic perf
+# (tests/install_perf_userspace.sh — WSL2 kernels have no matching apt package).
+PERF_OK=0; PERF_NOTE="perf_missing"; PERF_BIN=""
+for cand in "${PERF_BIN:-}" perf "$HOME"/.cache/reporter-perf/extracted/usr/lib/linux-tools-6.8.0-31/perf; do
+  [ -n "$cand" ] && [ -x "$cand" ] || continue
+  if timeout 15 "$cand" record -e cycles -o /tmp/perf-probe-$$.data true >/dev/null 2>&1; then
+    PERF_OK=1; PERF_BIN="$cand"; PERF_NOTE="perf_working ($cand: $("$cand" --version 2>/dev/null | head -1))"; break
+  fi
+done
+[ "$PERF_OK" = 0 ] && PERF_NOTE="perf_wrapper_present_but_kernel_matched_binary_missing ($(uname -r)); try tests/install_perf_userspace.sh"
+rm -f /tmp/perf-probe-$$.data
 run_phase() {
   local phase="$1"; shift
   local dir="$ROOT/profiles/$phase"; mkdir -p "$dir"
@@ -25,8 +31,8 @@ run_phase() {
   } > "$out"
   if [ "$PERF_OK" = 1 ]; then
     echo "tool=perf" >> "$out"
-    perf record -e cycles,instructions,cache-misses,branch-misses,context-switches -o "$dir/${phase}_${STAMP}.data" "$@" >>"$out" 2>&1 || true
-    perf report -i "$dir/${phase}_${STAMP}.data" --stdio >> "$out" 2>&1 || true
+    "$PERF_BIN" record -e cycles,instructions,cache-misses,branch-misses,context-switches -o "$dir/${phase}_${STAMP}.data" "$@" >>"$out" 2>&1 || true
+    "$PERF_BIN" report -i "$dir/${phase}_${STAMP}.data" --stdio >> "$out" 2>&1 || true
   else
     echo "tool=time_fallback ($PERF_NOTE - no cycles/cache/branch counters)" >> "$out"
     /usr/bin/time -v "$@" >> "$out" 2>&1 || true
