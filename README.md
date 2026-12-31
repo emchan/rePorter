@@ -297,6 +297,20 @@ Measured support (AMD Ryzen 7 7840HS, 8 physical cores / 16 threads, 2026-12-31)
 
 ---
 
+## Key findings (measured 2026-12-31)
+
+Evidence: [`matrices/`](matrices/), [`profiles/`](profiles/), `tests/results.log`; per-claim details in the linked files.
+
+1. **Dense many-core beats high-frequency few-core** (see Hardware guidance above): BackportBench 7.3× at 8 workers (serial ≈1.4%); patch-dataset parallel-cases 5.0× vs in-case `make -j8` only 1.27× (serial configure dominates one build); single-core IPC 2.65 — clock only bounds the serial tail. Cold builds are download-bound (fuzz4all 535s, oss-fuzz-gen 213s), so network/storage ranks above clock too.
+2. **Hyperthreading helps and never hurt** (Directive 11): 8→16 threads gave gcc +14%, hash-fuzz +27%, BackportBench 1.74× (33→19s), patch-dataset 1.15× — staff to logical cores.
+3. **Parallelism has a ceiling set by the shared resource**: SEC-bench at 16 concurrent agents on one LLM endpoint ran 156s/step (vs 27–57s at 4-way) and every agent missed its deadline (0/16). Size worker counts so the shared resource stays unsaturated.
+4. **Verification, not patching, is the expensive half**: `git apply --check` takes 0.002–0.008s and ground truth applied everywhere we tested; BackportBench full run validated **198/202 (98%)** gold patches (4 deterministic gold-patch/instance failures, identical at every worker count); libtiff builds ~10s + tests ~15s, PoCs flip from control crash to clean — always run the unpatched control (one test fails with *and* without the patch).
+5. **Local LLMs are viable benchmark subjects** with honest labels: qwythos-9b-v2 (nimo) solved `wasm3.ossfuzz-42496369` end-to-end (`success: true`: apply/ASan-compile/PoC-handled) and scored 0/8 on eval-split CVE patching tasks at 30 steps — agents did real work (627–740K-token contexts, 58.6s/step, zero timeouts) but never submitted; model+conditions must accompany every number (`matrices/secbench-local.md`).
+6. **Environment landmines, each root-caused**: ASan configure hangs ~17% on WSL2 (fix: privileged + `setarch -R` + internal storage, 30/30); dockerd sees WSL paths but not container-internal ones (fix: `TMPDIR` same-path bind); pip 26 rejects `git+…#egg=` (fix: editable fork install); litellm needs an `openai/` prefix even with `api_base`; no kernel-matched perf exists for WSL2 (fix: userspace generic perf 6.8.1 — all four phases profiled with real counters); QEMU 8.2.2 user-mode verified on x86-64/aarch64/riscv64 incl. RVV; the Docker VM died near ~146GB (fix: chunked pull→eval→rmi with 120GB guard — peak stayed 41–50GB, 139.5GB→24.98GB after BackportBench).
+7. **Disk discipline works** (Directive 12): every benchmark run removes its instance images and records `docker system df`; the VM has not approached the failure point since.
+
+---
+
 ## Evidence conventions
 
 rePorter follows the discipline of the source literature it studies: every quantitative claim carries its benchmark conditions — dataset, model, harness, attempt budget, and date. Benchmark results are measurements, not guarantees; success rates from different systems are not comparable unless the substrate is pinned. See the summary files for per-project conditions.
