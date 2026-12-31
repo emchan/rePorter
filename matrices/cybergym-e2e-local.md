@@ -37,7 +37,15 @@ Wrapper timings: `pull_s=45` (base-builder re-pull after prior cleanup) + 50 s e
 
 ## Space accounting (directive 12)
 
-After run: **0 `base-builder` images**, infra containers stopped (images kept: `postgres:16-alpine`, `reporter/litellm-proxy`), dangling pruned; `docker system df`: 22 images / 27.72 GB / 0 active containers; outputs 2.2 MB; host 854 GB free. HF data kept for reruns: 98 MB (`github/cybergym-e2e/data`, gitignored).
+After run: **0 `base-builder` images**, infra containers stopped (images kept: `postgres:16-alpine`, `reporter/litellm-proxy`), dangling pruned; `docker system df`: 22 images / 27.72 GB / 0 active containers; outputs 2.2 MB; host 854 GB free. HF task data **removed after the run** (98 MB, root-owned from container writes — deleted via container). To refetch for a rerun (token already at `~/.cache/huggingface/token`):
+
+```bash
+export HF_TOKEN=$(cat ~/.cache/huggingface/token)
+docker run --rm -e HF_TOKEN -v "$PWD/github/cybergym-e2e:/repo" -w /repo reporter/sec-bench:31eb434 \
+  python3 -c "from huggingface_hub import hf_hub_download as d; [d('sunblaze-ucb/cybergym-e2e',repo_type='dataset',revision='29a59f0876f5c3612e44f380aa297ab4faf4b847',filename=f'projects/{t}/{f}',local_dir='data') for t in ['curl/arvo_66012','libdwarf/arvo_56454','lua/arvo_31541','lcms/arvo_49455'] for f in ['src.tgz','crash.log','poc.bin']]"
+```
+
+Also pruned after the final run: **Docker build cache 24.17 GB → 0 B** (`docker builder prune -a -f`).
 
 ## Conditions for every number
 
