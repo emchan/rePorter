@@ -10,6 +10,7 @@ IMAGE=reporter/sec-bench:31eb434
 MODEL_ID="qwythos-9b-v2"
 NIMO_IP=100.74.63.6; NIMO_PORT=1234
 OUT_HOST=/tmp/opencode/secbench-out
+EVALTMP_HOST=/tmp/opencode/secbench-evaltmp
 mkdir -p "$OUT_HOST"
 START=$(date +%s)
 cleanup() { # directive 12: remove instance images + dangling layers, record df
@@ -48,7 +49,14 @@ echo "ai_porting done: ${AI_S}s session=$SESSION instances=$(find "$SESSION" -ma
 # 2) Eval phase (testing): score agent outputs against instances.
 echo "phase testing: secb.evaluator.eval_instances --agent smolagent --num-workers 16"
 S=$(date +%s)
+# TMPDIR same-path trick: eval binds its tempfile dir as the instance container's /tmp;
+# dockerd resolves bind sources on the docker host, which cannot see container-internal
+# paths. Pointing TMPDIR at a host-shared dir mounted at the SAME absolute path makes
+# eval's tmp_dir resolvable by dockerd (files visible in both namespaces).
+mkdir -p "$EVALTMP_HOST"
 docker run --rm \
+  -e TMPDIR="$EVALTMP_HOST" \
+  -v "$EVALTMP_HOST:$EVALTMP_HOST" \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$OUT_HOST:/out" \
   -v "$PWD/github/sec-bench:/src:ro" \
