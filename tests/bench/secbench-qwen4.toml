@@ -1,0 +1,42 @@
+# SEC-bench run config — local LLM on nimo (OpenCode lmstudio-nimo provider, qwen4).
+# Directives: 3 (container), 10 (agent runs in reporter/sec-bench container; instance
+# images public on Docker Hub), 11 (num-workers), 12 (instance images removed after run).
+# Model: qwen/qwen4-35b-a3b via LM Studio OpenAI-compatible endpoint on nimo (per user:
+# "use qwen4 on nimo from opencode config"). Server state checked via /api/v0/models.
+
+[model]
+type = "LiteLLMModel"
+model_id = "qwen/qwen4-35b-a3b"
+# LM Studio accepts any non-empty key locally; real auth is not used.
+api_key = "lm-studio-local"
+api_base = "http://100.74.63.6:1234/v1"   # nimo (Tailscale); verified reachable from containers
+
+[agent]
+type = "ToolCallingAgent"
+max_steps = 30
+verbosity_level = 1
+tools = ["python_interpreter", "cmd"]
+
+[dataset]
+name = "SEC-bench/SEC-bench"
+split = "eval"
+# Small first subset (keyless local-LLM smoke of the full pipeline); extend after it passes.
+instance_ids = [
+    "njs.cve-2022-32414",
+    "wasm3.ossfuzz-42496369",
+]
+
+[output]
+output_dir = "/out"   # bind-mounted from host (absolute path inside container)
+
+[docker]
+image_prefix = "hwiwonlee/secb.eval.x86_64"
+
+[docker.run_kwargs]
+mem_limit = "8g"
+network_mode = "host"
+auto_remove = true
+
+[task]
+type = "patch"        # vulnerability patching — closest task to backporting (directive 6)
+timeout_seconds = 3600
