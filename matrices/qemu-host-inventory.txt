@@ -1,8 +1,10 @@
 QEMU qemu-system-x86_64 present QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
-QEMU qemu-system-aarch64 MISSING
+QEMU qemu-system-aarch64 present-userspace-extract QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
 QEMU qemu-aarch64 present qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
 QEMU qemu-arm present qemu-arm version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
 QEMU qemu-riscv64 present qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+AARCH64_SMOKE aarch64
+RISCV64_SMOKE riscv64
 Available CPUs:
 x86 486                   (alias configured by machine type)
 x86 486-v1                
@@ -43,4 +45,4 @@ x86 EPYC-Milan-v2         AMD EPYC-Milan-v2 Processor
 x86 EPYC-Rome             (alias configured by machine type)
 x86 EPYC-Rome-v1          AMD EPYC-Rome Processor
 x86 EPYC-Rome-v2          AMD EPYC-Rome Processor
-RESULT qemu-check done 2026-12-31T03:49:07Z host=x86_64 cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics
+RESULT qemu-check done 2026-12-31T04:18:32Z host=x86_64 cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics

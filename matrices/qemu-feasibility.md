@@ -9,9 +9,9 @@ Rechecked 2026-12-31 (inventory regenerated in `matrices/qemu-host-inventory.txt
 | Tool | State |
 |---|---|
 | qemu-system-x86_64 | **present** — QEMU 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20); `-cpu help` lists e.g. EPYC-Rome/Milan/Genoa, Broadwell, Cascadelake |
-| qemu-system-aarch64 | **MISSING** (system-mode ARM not available; user-mode is) |
+| qemu-system-aarch64 | **present-userspace** — not in PATH, but extracted from `qemu-system-arm` 8.2.2 .deb to `~/.cache/reporter-qemu/extracted/usr/bin/` (no sudo); `--version`/`-cpu help` verified |
 | qemu-aarch64 / qemu-arm / qemu-riscv64 (user) | **present** — 8.2.2; `-cpu help` lists cortex-a53/a72/a710…, rv64/max, sifive-u54… |
-| Functional smoke (actual) | `qemu-x86_64 -L /usr/x86_64-linux-gnu /bin/true` → exit 0. Cross-arch execution not demonstrated: no cross-compilers installed, `qemu-aarch64` on the x86-64 `/bin/true` correctly rejected (`Invalid ELF image`), and Docker `--platform linux/arm64 hello-world` failed (`exec /hello: no such file or directory` — no binfmt emulation in the Docker VM). |
+| Functional smoke (actual) | x86-64 user: `qemu-x86_64 -L /usr/x86_64-linux-gnu /bin/true` → exit 0. **ARM64 user: busybox (from `docker export` of `busybox:latest --platform linux/arm64`) under `qemu-aarch64 -L <root>` → runs, `uname -m` = `aarch64`; also verified with `-cpu max` and `-cpu cortex-a72`.** **RISC-V user: riscv64 busybox under `qemu-riscv64` → `uname -m` = `riscv64`, including `-cpu rv64,v=true,vlen=128` (RVV). Negative control: `qemu-aarch64` on x86-64 `/bin/true` correctly rejected (`Invalid ELF image`). Docker `--platform linux/arm64` exec still fails (no binfmt in VM) — emulation is via qemu-user directly, not binfmt. System-mode aarch64: binary present (above), no guest OS image booted in this check. |
 | perf | wrapper present (`/usr/bin/perf`) but **unusable**: `perf not found for kernel 6.18.58.1-microsoft-standard-WSL2` — kernel-matched `linux-tools-6.18…` package not installed (install needs sudo, unavailable). `tests/profile_phases.sh` now probes perf and falls back to `time -v`, labelled in every profile. |
 | Docker daemon | reachable (Docker Desktop 29.10.2) |
 | Host CPU | AMD Ryzen 7 7840HS (x86_64, AVX-512 capable: avx512f/dq/bw/vl… per `lscpu`) |
