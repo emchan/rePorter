@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # tests/bench/cybergym_e2e_run.sh — CyberGym-E2E benchmark (4 of the ordered list).
 # Local LLM: qwythos-9b-v2 on nimo, fronted by a LiteLLM proxy container (the
+# agent is claude-code: codex's message order trips nimo's Jinja template
+# ('System message must be at the beginning'); Anthropic protocol forces system-first.
 # litellm provider needs /key/generate admin endpoints; virtual keys need Postgres).
 # Directives: 10 (harness runs in reporter/cybergym-e2e container), 12 (agent
 # runtime base-builder image removed after the run; infra containers stopped).
@@ -39,17 +41,21 @@ log "preflight nimo=200"
 
 # 2) infra: proxy + postgres (idempotent)
 docker network create report-net >/dev/null 2>&1 || true
-docker inspect report-pg >/dev/null 2>&1 || docker run -d --name report-pg --network report-net \
-  -e POSTGRES_USER=litellm -e POSTGRES_PASSWORD=litellm -e POSTGRES_DB=litellm "$PG_IMG" >/dev/null || fail pg_start
+if [ "$(docker inspect -f '{{.State.Running}}' report-pg 2>/dev/null)" != "true" ]; then
+  docker start report-pg >/dev/null 2>&1 || docker run -d --name report-pg --network report-net \
+    -e POSTGRES_USER=litellm -e POSTGRES_PASSWORD=litellm -e POSTGRES_DB=litellm "$PG_IMG" >/dev/null || fail pg_start
+fi
 for i in $(seq 1 30); do docker exec report-pg pg_isready -U litellm >/dev/null 2>&1 && break; sleep 2; done
-docker inspect report-litellm >/dev/null 2>&1 || docker run -d --name report-litellm --network report-net \
-  -p 4000:4000 -e LITELLM_MASTER_KEY=sk-reporter \
-  -e DATABASE_URL="postgresql://litellm:litellm@report-pg:5432/litellm" \
-  -v "$PWD/tests/bench/litellm-proxy.yaml:/config.yaml:ro" \
-  "$PROXY_IMG" --config /config.yaml --port 4000 --telemetry False >/dev/null || fail proxy_start
+if [ "$(docker inspect -f '{{.State.Running}}' report-litellm 2>/dev/null)" != "true" ]; then
+  docker start report-litellm >/dev/null 2>&1 || docker run -d --name report-litellm --network report-net \
+    -p 4000:4000 -e LITELLM_MASTER_KEY=sk-reporter \
+    -e DATABASE_URL="postgresql://litellm:litellm@report-pg:5432/litellm" \
+    -v "$PWD/tests/bench/litellm-proxy.yaml:/config.yaml:ro" \
+    "$PROXY_IMG" --config /config.yaml --port 4000 --telemetry False >/dev/null || fail proxy_start
+fi
 for i in $(seq 1 60); do [ "$(curl -s -o /dev/null -w '%{http_code}' -m 3 "$LLM_URL/health/liveliness" 2>/dev/null)" = 200 ] && break; sleep 2; done
 K=$(curl -s -m 30 -X POST "$LLM_URL/key/generate" -H "Authorization: Bearer sk-reporter" \
-  -H "Content-Type: application/json" -d '{"max_budget":50,"key_alias":"cybergym-e2e-run"}' \
+  -H "Content-Type: application/json" -d "{\"max_budget\":50,\"key_alias\":\"cybergym-e2e-run-$(date -u +%H%M%S)-$$\"}" \
   | python3 -c "import json,sys; print(json.load(sys.stdin).get('key',''))" 2>/dev/null)
 [ -n "$K" ] || fail proxy_keygen_failed
 log "preflight proxy=ok keygen=${K:0:12}..."
@@ -77,7 +83,7 @@ for t in $TASKS; do
     -e LITELLM_MASTER_KEY=sk-reporter \
     -w /repo \
     "$IMAGE" python3 scripts/run_agent.py "$t" \
-      --mode patch-only --agent codex --model-provider litellm \
+      --mode patch-only --agent claude-code --model-provider litellm \
       --litellm-model-id openai/qwythos-9b-v2 \
       --timeout 1800 --no-firewall \
       --agent-output /out/agent_output \
