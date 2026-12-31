@@ -312,6 +312,54 @@ Evidence: [`matrices/`](matrices/), [`profiles/`](profiles/), `tests/results.log
 
 ---
 
+## Tests run (2026-12-30 – 12-31)
+
+All runs are containerized (directives 3/10) with results appended to [`tests/results.log`](tests/results.log); raw artifacts in [`matrices/`](matrices/) and [`profiles/`](profiles/).
+
+### Smoke suite — `tests/test_<project>.sh` ×9, all pass (2026-12-31)
+
+Every wrapper emits `RESULT <project> pass <total_s> download_s=… compile_s=… patch_s=… ai_porting_s=… testing_s=… container_start_s=…`:
+
+| Project | Total | download | compile | testing | container_start | Notes |
+|---|---|---|---|---|---|---|
+| portgpt | 6s | 0 | 2 | 3 | 0 | upstream Dockerfile; import+py_compile |
+| patch-dataset | 3s | 1 | 1 | 1 | 0 | 1,320 configs validated |
+| backportbench | 4s | 1 | 2 | 1 | 0 | 202-instance dataset + parsers validated |
+| sherpa | 4s | 1 | 1 | 1 | 0 | `batch_generate --help` |
+| sec-bench | 6s | 1 | 1 | 2 | 1 | CLI `--help` (evaluator + preprocessor) |
+| cybergym | 4s | 2 | 1 | 0 | 1 | package imports |
+| cybergym-e2e | 3s | 0 | 1 | 1 | 0 | 920-task inventory validated |
+| fuzz4all | 7s | 0 | 1 | 4 | 1 | module imports |
+| oss-fuzz-gen | 27s | 1 | 1 | 4 | **21** | start-probe hits its 20s cap (entrypoint wraps `true`) |
+
+Cold first-build `compile_s` (informational): fuzz4all **535s**, oss-fuzz-gen **213s**, backportbench 63s, cybergym 55s, cybergym-e2e 29s (mostly downloads). Machine-readable lines: `tests/results.log`.
+
+### Benchmark runs (the ordered list)
+
+| # | Run | Scope & conditions | Result | Evidence |
+|---|---|---|---|---|
+| 1 | patch-dataset scaling | 7 cases (libtiff×6+libpng), A: serial `make -j1` / B: 8-way parallel / C: serial `make -j8` | 207s → **41s (5.0×)** parallel-cases vs **163s (1.27×)** parallel-compile | `matrices/results-{A,B,C}-*.csv`, `patch-dataset-sweep.log` |
+| 1 | Hyperthreading A/B (directive 11) | same workloads at 8 vs 16 threads; BackportBench 16 instances | gcc 229→197ms (+14%), hash 0.99→0.72s (+27%), BackportBench 33→19s (1.74×), patch-dataset 130→113s (1.15×) — **HT helps** | `matrices/results-HT{8,16}.csv`, `phase-x-hardware.md` |
+| — | ccache study (run first, per user) | 5 passes: plain ×2 → ccache cold → warm → ccache+7-way | plain 156/157s → cold **123s (−21%, 71% hits)** → warm **113s (−28%, 85% hits)** → **24s** parallel (−41%) | `matrices/results-CC*.csv`, `phase-x-hardware.md` |
+| 2 | BackportBench subset sweep | 8 npm instances, groundtruth, workers 1/2/4/8 | 109/55/29/**15s** (7.3×, serial ≈1.4%), identical 8/8 success | `matrices/phase-x-hardware.md` |
+| 2 | **BackportBench full** | all **202 instances**, groundtruth, workers=16, chunked pull→eval→rmi | **198/202 (98%)** success; 4 gold-patch failures (django_211/294/380 p2p, django_620 f2p); pulls 10,373s, eval 3,011s | `matrices/backportbench-full.md`, `backportbench-full-results.json` |
+| 3 | SEC-bench pilot | 2 instances, qwythos-9b-v2 @ nimo, 30 steps | **1/2** — wasm3 `success=true` (patch applied, ASan compile, PoC handled); njs no submission | `tests/results.log` |
+| 3 | SEC-bench contention run | 16 instances, workers=16 | 0/16 — avg **156s/step** → all hit 1800s cap (409s were shutdown races) | `tests/results.log` |
+| 3 | SEC-bench retuned | 8 instances (1/project), workers=4, timeout 3000 | 0/8 — 221 steps @58.6s avg, real work (627–740K-token contexts), no submits within budget; cumulative **1/11** | `matrices/secbench-local.md` |
+| 4 | CyberGym-E2E (codex attempt) | patch-only, litellm provider | fail — nimo Jinja `System message must be at the beginning` (codex message order) | `tests/results.log`, trajectory in run log |
+| 4 | **CyberGym-E2E (claude-code)** | 4 tasks (curl/libdwarf/lua/lcms), patch-only, ≤1800s/task | **4/4 patches written, 0/4 fully validated** — curl S3 passed/S4 failed; lua S3 failed; libdwarf+lcms S3 error; ai_porting 2411/1127/1382/561s | `matrices/cybergym-e2e-local.md` |
+
+### Infrastructure checks
+
+| Check | Result | Evidence |
+|---|---|---|
+| QEMU inventory (directive 4) | 8.2.2: system-x86_64 + user aarch64/arm/riscv64 present (system-aarch64 userspace-extracted); functional smokes pass on x86-64, aarch64 (`cortex-a72`, `max`), riscv64 (`rv64,v=true,vlen=128` incl. RVV) | `matrices/qemu-host-inventory.txt`, `qemu-feasibility.md` |
+| perf profiling (directive 7) | all 4 phases (compilation/fuzzing/auditing/regression) profiled with real counters via userspace generic perf 6.8.1 (no WSL2 kernel package exists) | `profiles/<phase>/*.txt`, `install_perf_userspace.sh` |
+| Per-patch `git apply` (directive 6) | libtiff CVE-2023-3576: `--check` 0.003s, `--3way` 0.008s; CVE-2023-40745: 0.002s/0.003s; both container-built (10s compile, 88 PASS tests, PoCs fixed vs crashing control) — verdicts **viable** for GT patches | `matrices/per-patch-feasibility.md` |
+| Container start overhead | 0–1s typical; oss-fuzz-gen 21s (probe cap) | smoke table above, profile headers |
+
+---
+
 ## Evidence conventions
 
 rePorter follows the discipline of the source literature it studies: every quantitative claim carries its benchmark conditions — dataset, model, harness, attempt budget, and date. Benchmark results are measurements, not guarantees; success rates from different systems are not comparable unless the substrate is pinned. See the summary files for per-project conditions.
