@@ -263,6 +263,12 @@ const result = await analyze({
 
 ---
 
+## Hardware guidance
+
+For rePorter's backtesting workload, **dense many-core beats high-frequency few-core**: builds (`make -jN`), per-instance containers, fuzz campaigns, and regression shards are embarrassingly parallel, so throughput scales with core count, while the serial sections (configure/autogen, pip resolver, interpreter-bound auditing) are a small fraction. Spend in this order: 1) core density (32–64 moderate-clock cores), 2) RAM capacity for concurrent containers, 3) per-core clock, 4) network/storage throughput for image pulls — the largest cold-build costs measured here were downloads (fuzz4all 535s, oss-fuzz-gen 213s), not CPU. Detail and profiling evidence: [`matrices/phase-x-hardware.md`](matrices/phase-x-hardware.md) (directive 8).
+
+---
+
 ## Evidence conventions
 
 rePorter follows the discipline of the source literature it studies: every quantitative claim carries its benchmark conditions — dataset, model, harness, attempt budget, and date. Benchmark results are measurements, not guarantees; success rates from different systems are not comparable unless the substrate is pinned. See the summary files for per-project conditions.
