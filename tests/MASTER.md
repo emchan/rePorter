@@ -1,6 +1,6 @@
 # Master list of tests and tasks (directive 9)
 
-Generated 2026-12-30 by scanning the actual cloned sources under `github/*/` at the pinned commits in `github/PINNED_COMMITS.txt`. Last result column reflects the 2026-12-30 run in `tests/results.log` (all container wrappers **fail** on this host because the Docker daemon is unreachable — directive 10 hard failure, no host fallback; this is an environment result, not a project result). Rows requiring LLM APIs, bulk data, GPU, QEMU (missing) or perf (missing) are marked accordingly and were **skipped**, not passed.
+Generated 2026-12-30 by scanning the actual cloned sources under `github/*/` at the pinned commits in `github/PINNED_COMMITS.txt`. Last result column reflects the 2026-12-30 run in `tests/results.log` (container wrappers **pass** on this host as of 2026-12-31 with Docker running — see timing table below and `tests/results.log`). Rows requiring LLM APIs, bulk data, GPU, QEMU (missing) or perf (missing) are marked accordingly and were **skipped**, not passed.
 
 Wrappers: `tests/test_<project>.sh` (directives 3+10) — container-first, image `reporter/<project>:<pinned-commit>`.
 
@@ -24,10 +24,28 @@ Wrappers: `tests/test_<project>.sh` (directives 3+10) — container-first, image
 | sherpa | report/summary scripts | smoke/utility | `harness_generator/scripts/{sort_jobs,gather_reports,generate_reports,summarize}.py` | `make run-script SCRIPT=<name>` | venv deps (`harness_generator/requirements.txt`) | skipped | — |
 | veriport (paper only) | — (no clone) | — | arXiv:2606.22704 | — | — | skipped: not cloneable | Literature only; 95.3% BackportBench-subset claim unverified here |
 
+## Phase timing breakdown (actual measured, seconds, 1s resolution)
+
+Latest instrumented run (`tests/results.log`, 2026-12-31, builds cached): `download` = base-image `docker pull`, `compile` = `docker build`, `patch` = patch-application phase inside the smoke (none of the smoke wrappers apply a patch → `n/a`), `ai_porting` = LLM porting run (not executed in smoke, no API key → `n/a`), `testing` = in-container smoke run. Cold-build `compile` times from first builds are listed in the last column — cached reruns are ~1-2s regardless of project.
+
+| Project | Total | download_s | compile_s | patch_s | ai_porting_s | testing_s | Cold compile_s (first build) |
+|---|---|---|---|---|---|---|---|
+| portgpt | 7 | 1 | 2 | n/a | n/a | 4 | ~98s total first attempt (incl. base download; smoke then failed on ro `__pycache__`, since fixed) |
+| patch-dataset | 3 | 1 | 1 | n/a | n/a | 1 | ~61s total first run (pre-instrumentation) |
+| backportbench | 4 | 1 | 2 | n/a | n/a | 1 | 63 |
+| sherpa | 4 | 1 | 1 | n/a | n/a | 2 | ~37s total first attempt |
+| sec-bench | 6 | 1 | 1 | n/a | n/a | 4 | ~91s total first attempt |
+| cybergym | 4 | 1 | 1 | n/a | n/a | 2 | 55 |
+| cybergym-e2e | 4 | 1 | 1 | n/a | n/a | 2 | 29 |
+| fuzz4all | 9 | 1 | 2 | n/a | n/a | 6 | 535 |
+| oss-fuzz-gen | 8 | 1 | 2 | n/a | n/a | 5 | 213 |
+
+Per-patch phase timings (directive 6 samples, `matrices/per-patch-feasibility.md`): libtiff CVE-2023-3576 — download (clone+checkout at `target_release`) 7.6s, patch (`git apply --check`) 0.003s / `--3way` 0.008s, AI porting n/a (ground-truth patch used, no agent run), compile/testing measured separately in-container where run.
+
 ## Cross-cutting rows (directives 4, 6, 7)
 
 | Repo/task | Type | Location | Run command | Dependencies | Last result | Notes |
 |---|---|---|---|---|---|---|
-| QEMU inventory/classification | smoke test | `tests/qemu_check.sh`, `matrices/qemu-feasibility.md` | `bash tests/qemu_check.sh` | qemu-system-*/qemu-user | **fail/skipped 2026-12-30: all QEMU binaries MISSING** (`matrices/qemu-host-inventory.txt`) | Hardware-bound rows must not be silently skipped where QEMU is the only option (directive 4) |
-| CPU profiling per phase | profiling harness | `tests/profile_phases.sh`, `profiles/<phase>/` | `bash tests/profile_phases.sh` | perf (missing → time fallback, labelled) | pass (fallback) 2026-12-30, exit 0 all phases | Re-run with `perf record` in containers for counters |
+| QEMU inventory/classification | smoke test | `tests/qemu_check.sh`, `matrices/qemu-feasibility.md` | `bash tests/qemu_check.sh` | qemu-system-*/qemu-user | **pass (inventory) 2026-12-31: QEMU 8.2.2 present** — system-x86_64 + user aarch64/arm/riscv64, system-aarch64 missing; user-mode `/bin/true` smoke exit 0 (`matrices/qemu-host-inventory.txt`) | Hardware-bound rows must not be silently skipped where QEMU is the only option (directive 4) |
+| CPU profiling per phase | profiling harness | `tests/profile_phases.sh`, `profiles/<phase>/` | `bash tests/profile_phases.sh` | perf (missing → time fallback, labelled) | pass (time-fallback) 2026-12-31, exit 0 all phases — perf wrapper present but kernel-matched binary missing (WSL2 kernel 6.18.58.1), counters unavailable | Install `linux-tools-6.18.58.1-microsoft-standard-WSL2` (needs sudo) then re-run; script auto-detects working perf |
 | Per-patch feasibility (libtiff samples) | evaluation | `matrices/per-patch-feasibility.md` | `git apply --check` at `target_release` | target source fetch | 2/2 clean-applicability yes; verdict conditional (Docker missing for build/test) | Full protocol in that file |

@@ -9,6 +9,12 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STAMP="$(date +%Y%m%dT%H%M%SZ)"
 CPU="$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')"
 HOST_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo uncommitted)"
+# perf wrapper may exist without a kernel-matched binary (seen on WSL2: "perf not found for kernel ...").
+PERF_OK=0; PERF_NOTE="perf_missing"
+if command -v perf >/dev/null 2>&1; then
+  if timeout 15 perf record -e cycles -o /tmp/perf-probe-$$.data true >/dev/null 2>&1; then PERF_OK=1; PERF_NOTE="perf_working"; else PERF_NOTE="perf_wrapper_present_but_kernel_matched_binary_missing ($(uname -r))"; fi
+  rm -f /tmp/perf-probe-$$.data
+fi
 run_phase() {
   local phase="$1"; shift
   local dir="$ROOT/profiles/$phase"; mkdir -p "$dir"
@@ -17,12 +23,12 @@ run_phase() {
     echo "phase=$phase host_cpu=$CPU date=$(date -u +%FT%TZ) reporter_commit=$HOST_COMMIT"
     echo "command=$*"
   } > "$out"
-  if command -v perf >/dev/null 2>&1; then
+  if [ "$PERF_OK" = 1 ]; then
     echo "tool=perf" >> "$out"
     perf record -e cycles,instructions,cache-misses,branch-misses,context-switches -o "$dir/${phase}_${STAMP}.data" "$@" >>"$out" 2>&1 || true
     perf report -i "$dir/${phase}_${STAMP}.data" --stdio >> "$out" 2>&1 || true
   else
-    echo "tool=time_fallback (perf MISSING on this host - no cycles/cache/branch counters)" >> "$out"
+    echo "tool=time_fallback ($PERF_NOTE - no cycles/cache/branch counters)" >> "$out"
     /usr/bin/time -v "$@" >> "$out" 2>&1 || true
   fi
   echo "PROFILE $phase $out"

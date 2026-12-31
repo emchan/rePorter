@@ -1,6 +1,46 @@
-QEMU qemu-system-x86_64 MISSING
+QEMU qemu-system-x86_64 present QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
 QEMU qemu-system-aarch64 MISSING
-QEMU qemu-aarch64 MISSING
-QEMU qemu-arm MISSING
-QEMU qemu-riscv64 MISSING
-RESULT qemu-check done 2026-12-31T02:53:18Z host=x86_64 cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics
+QEMU qemu-aarch64 present qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+QEMU qemu-arm present qemu-arm version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+QEMU qemu-riscv64 present qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+Available CPUs:
+x86 486                   (alias configured by machine type)
+x86 486-v1                
+x86 Broadwell             (alias configured by machine type)
+x86 Broadwell-IBRS        (alias of Broadwell-v3)
+x86 Broadwell-noTSX       (alias of Broadwell-v2)
+x86 Broadwell-noTSX-IBRS  (alias of Broadwell-v4)
+x86 Broadwell-v1          Intel Core Processor (Broadwell)
+x86 Broadwell-v2          Intel Core Processor (Broadwell, no TSX)
+x86 Broadwell-v3          Intel Core Processor (Broadwell, IBRS)
+x86 Broadwell-v4          Intel Core Processor (Broadwell, no TSX, IBRS)
+x86 Cascadelake-Server    (alias configured by machine type)
+x86 Cascadelake-Server-noTSX  (alias of Cascadelake-Server-v3)
+x86 Cascadelake-Server-v1  Intel Xeon Processor (Cascadelake)
+x86 Cascadelake-Server-v2  Intel Xeon Processor (Cascadelake) [ARCH_CAPABILITIES]
+x86 Cascadelake-Server-v3  Intel Xeon Processor (Cascadelake) [ARCH_CAPABILITIES, no TSX]
+x86 Cascadelake-Server-v4  Intel Xeon Processor (Cascadelake) [ARCH_CAPABILITIES, no TSX]
+x86 Cascadelake-Server-v5  Intel Xeon Processor (Cascadelake) [ARCH_CAPABILITIES, EPT switching, XSAVES, no TSX]
+x86 Conroe                (alias configured by machine type)
+x86 Conroe-v1             Intel Celeron_4x0 (Conroe/Merom Class Core 2)
+x86 Cooperlake            (alias configured by machine type)
+x86 Cooperlake-v1         Intel Xeon Processor (Cooperlake)
+x86 Cooperlake-v2         Intel Xeon Processor (Cooperlake) [XSAVES]
+x86 Denverton             (alias configured by machine type)
+x86 Denverton-v1          Intel Atom Processor (Denverton)
+x86 Denverton-v2          Intel Atom Processor (Denverton) [no MPX, no MONITOR]
+x86 Denverton-v3          Intel Atom Processor (Denverton) [XSAVES, no MPX, no MONITOR]
+x86 Dhyana                (alias configured by machine type)
+x86 Dhyana-v1             Hygon Dhyana Processor
+x86 Dhyana-v2             Hygon Dhyana Processor [XSAVES]
+x86 EPYC                  (alias configured by machine type)
+x86 EPYC-Genoa            (alias configured by machine type)
+x86 EPYC-Genoa-v1         AMD EPYC-Genoa Processor
+x86 EPYC-IBPB             (alias of EPYC-v2)
+x86 EPYC-Milan            (alias configured by machine type)
+x86 EPYC-Milan-v1         AMD EPYC-Milan Processor
+x86 EPYC-Milan-v2         AMD EPYC-Milan-v2 Processor
+x86 EPYC-Rome             (alias configured by machine type)
+x86 EPYC-Rome-v1          AMD EPYC-Rome Processor
+x86 EPYC-Rome-v2          AMD EPYC-Rome Processor
+RESULT qemu-check done 2026-12-31T03:49:07Z host=x86_64 cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics

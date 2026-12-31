@@ -1,0 +1,26 @@
+phase=compilation host_cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics date=2026-12-31T03:49:30Z reporter_commit=1a84424
+command=bash -c gcc -O2 -o /tmp/tmp.XUy47h6DE1/proxy /tmp/tmp.XUy47h6DE1/proxy.c -lm && python3 -m py_compile /home/atc/rePorter/github/portgpt/src/backporting.py && /tmp/tmp.XUy47h6DE1/proxy >/dev/null
+tool=time_fallback (perf_wrapper_present_but_kernel_matched_binary_missing (6.18.58.1-microsoft-standard-WSL2) - no cycles/cache/branch counters)
+	Command being timed: "bash -c gcc -O2 -o /tmp/tmp.XUy47h6DE1/proxy /tmp/tmp.XUy47h6DE1/proxy.c -lm && python3 -m py_compile /home/atc/rePorter/github/portgpt/src/backporting.py && /tmp/tmp.XUy47h6DE1/proxy >/dev/null"
+	User time (seconds): 0.60
+	System time (seconds): 0.24
+	Percent of CPU this job got: 88%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.95
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 26428
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 21
+	Minor (reclaiming a frame) page faults: 7859
+	Voluntary context switches: 881
+	Involuntary context switches: 3
+	Swaps: 0
+	File system inputs: 50408
+	File system outputs: 72
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

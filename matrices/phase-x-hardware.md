@@ -1,6 +1,6 @@
 # Phase × hardware-attribute matrix (directive 8)
 
-Evidence: `profiles/<phase>/*.txt` from `tests/profile_phases.sh` on AMD Ryzen 7 7840HS (16 threads), 2026-12-30. **perf is missing on this host**, so counters (cycles/cache-misses/branch-misses) are unavailable — profiles are `/usr/bin/time -v` elapsed/user/maxRSS of representative phase proxies (see script header). Recommendations below are therefore *provisional*: an attribute is marked only where the measured shape supports it; re-derive with `perf` inside containers before spending.
+Evidence: `profiles/<phase>/*.txt` from `tests/profile_phases.sh` on AMD Ryzen 7 7840HS (16 threads), 2026-12-30. **perf counters are unavailable on this host** (rechecked 2026-12-31: `/usr/bin/perf` wrapper present but kernel-matched binary for WSL2 kernel 6.18.58.1-microsoft-standard-WSL2 not installed; needs sudo to install), so — profiles are `/usr/bin/time -v` elapsed/user/maxRSS of representative phase proxies (see script header). Recommendations below are therefore *provisional*: an attribute is marked only where the measured shape supports it; re-derive with `perf` inside containers before spending.
 
 | Phase | Profile (latest) | Binding constraint (evidence) | Spend on |
 |---|---|---|---|
