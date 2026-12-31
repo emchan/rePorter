@@ -1,0 +1,12 @@
+# LiteLLM proxy route for CyberGym-E2E (directive-10 helper container).
+# Serves the proxy admin endpoints (/key/generate etc.) that cybergym-e2e's
+# litellm provider requires, and routes model ids to the nimo LM Studio server.
+model_list:
+  - model_name: openai/qwythos-9b-v2
+    litellm_params:
+      model: openai/qwythos-9b-v2
+      api_base: http://100.74.63.6:1234/v1   # nimo (Tailscale); reachable from containers
+      api_key: lm-studio-local
+litellm_settings:
+  drop_params: true
+  request_timeout: 300
