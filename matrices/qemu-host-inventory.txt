@@ -45,4 +45,4 @@ x86 EPYC-Milan-v2         AMD EPYC-Milan-v2 Processor
 x86 EPYC-Rome             (alias configured by machine type)
 x86 EPYC-Rome-v1          AMD EPYC-Rome Processor
 x86 EPYC-Rome-v2          AMD EPYC-Rome Processor
-RESULT qemu-check done 2026-12-31T04:18:32Z host=x86_64 cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics
+RESULT qemu-check done 2027-01-01T23:59:31Z host=x86_64 cpu=AMD Ryzen 7 7840HS w/ Radeon 780M Graphics
